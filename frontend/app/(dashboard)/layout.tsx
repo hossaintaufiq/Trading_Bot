@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import React, { useEffect, useState } from "react";
 
 const NAV = [
+  ["/day-trading", "Day Trading", "Hourly paper trades, closed the same day"],
   ["/live-markets", "Live Market & Agent", "The market and what the agent is doing"],
 ] as const;
 

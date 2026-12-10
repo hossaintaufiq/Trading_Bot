@@ -32,7 +32,7 @@ class Candidate:
     target: float
     raw_entry: float
     raw_exit: float
-    reason: str                        # stop | target | day_end
+    reason: str                        # stop | target | day_end | open
 
 
 @dataclass
@@ -73,8 +73,11 @@ def _d(x: float) -> Decimal:
     return Decimal(repr(float(x)))
 
 
-def candidates_for(symbol: str, f: Features, rule: Rule) -> List[Candidate]:
-    """Resolve each setup to its exit. Setups whose day is not finished yet are left out."""
+def candidates_for(symbol: str, f: Features, rule: Rule, include_open: bool = False) -> List[Candidate]:
+    """
+    Resolve each setup to its exit. Setups whose day is not finished yet are left out, unless `include_open`
+    (paper trading), where they are valued at the latest close with reason "open".
+    """
     df = f.df
     ts = df["timestamp"]
     opens, highs, lows = (df[c].to_numpy(float) for c in ("open", "high", "low"))
@@ -97,9 +100,12 @@ def candidates_for(symbol: str, f: Features, rule: Rule) -> List[Candidate]:
                 raw_exit, reason = s.target, "target"
                 break
         if raw_exit is None:
-            if end == n - 1 and f.hour[end] != 23:
-                continue               # day still in progress
+            unfinished = end == n - 1 and f.hour[end] != 23
+            if unfinished and not include_open:
+                continue
             raw_exit, j = float(f.close[end]), end
+            if unfinished:
+                reason = "open"
         out.append(Candidate(symbol, ts.iloc[s.idx], ts.iloc[i], ts.iloc[j], s.price, s.stop, s.target,
                              float(opens[i]), float(raw_exit), reason))
     return out

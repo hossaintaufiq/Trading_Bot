@@ -1,12 +1,24 @@
 """
 NEPTUNE Backend — Application Entry Point
 """
+import asyncio
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api.v1.endpoints import day_trading
 from app.config.settings import get_settings
 
 settings = get_settings()
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    task = asyncio.create_task(day_trading.refresh_forever())
+    yield
+    task.cancel()
+
 
 app = FastAPI(
     title="NEPTUNE — Autonomous Market Intelligence",
@@ -17,7 +29,9 @@ app = FastAPI(
     version="0.1.0",
     docs_url="/api/docs",
     redoc_url="/api/redoc",
+    lifespan=lifespan,
 )
+app.include_router(day_trading.router)
 
 app.add_middleware(
     CORSMiddleware,

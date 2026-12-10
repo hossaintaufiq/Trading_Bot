@@ -13,7 +13,10 @@ HOUR_MS = 3_600_000
 
 
 def fetch_hourly(symbol: str, since: str = "2019-01-01") -> pd.DataFrame:
-    start = int(pd.Timestamp(since, tz="UTC").timestamp() * 1000)
+    first = pd.Timestamp(since)
+    if first.tzinfo is None:
+        first = first.tz_localize("UTC")
+    start = int(first.timestamp() * 1000)
     rows: list = []
     with httpx.Client(timeout=30) as client:
         while True:

@@ -45,6 +45,18 @@
 
 ---
 
+## ⏱️ Day Trading (paper) — `/day-trading`
+
+Buys a coin when an hourly close breaks out above today's open, and sells by the end of the UTC day. Runs on live
+public hourly candles for 10 coins; every paper order is authorized by the Risk Manager.
+
+> ⚠️ **Not profitable on unseen data:** +68.6% (2019-22, where it was chosen), +6.7% (2023-24),
+> **-11.5% (2025-26)**. See [docs/research/DAY_TRADING_RESULTS.md](docs/research/DAY_TRADING_RESULTS.md).
+
+API: `GET /api/v1/day-trading`.
+
+---
+
 ## 📊 Research Results (corrected 2026-11-13, ADR-037)
 
 > ⚠️ **Earlier versions of this README claimed the intraday V2 algorithm was profitable (+5.8% over 3 years, zero breaker trips). That was wrong.** The backtest runners leaked the still-forming 4h candle into the 4h trend filter (look-ahead). After the fix, with parameters unchanged, V2 is **not profitable**. The old figures have been removed.
