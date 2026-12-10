@@ -17,9 +17,9 @@
 
 ## 🌟 Executive Overview
 
-**NEPTUNE** is an autonomous cryptocurrency quantitative trading platform engineered around **Ten Specialist AI Agents** orchestrated by an asynchronous **Central Brain**. Its current research strategy is a low-turnover **daily trend-following** rule (`daily_trend_v1`); the earlier intraday V2 strategy (4h/1h with CPPI sizing and a profit-lock ratchet) is retained for research but was found unprofitable.
+**NEPTUNE** is a cryptocurrency paper-trading research platform. Its design calls for ten specialist agents coordinated by a Central Brain; **that orchestration is not built yet** (see the status note below). Its current research strategy is a low-turnover **daily trend-following** rule (`daily_trend_v1`); the earlier intraday V2 strategy (4h/1h with CPPI sizing and a profit-lock ratchet) is retained for research but was found unprofitable.
 
-Every paper trade is subjected to rigorous Monte Carlo simulation and must be unconditionally approved by an independent **Risk Manager** before execution.
+> **Implementation status:** built: market data, backtest engines, portfolio ledger, Risk Manager, five analysis agents (scanner, trend, momentum, volume, strategy), live dashboard. **Not built:** Central Brain, Signal Validator, News Analyst, Execution Manager, Performance Auditor. `daily_trend_v1` does not currently pass through the Risk Manager.
 
 ```
                                   ┌────────────────────────┐
@@ -76,7 +76,7 @@ By calendar year (36 coins): 2024 +71%, **2025 −5%, 2026 −7%**. A $1,000 pap
 
 ---
 
-## 🧠 The Ten Specialist Agents Architecture
+## 🧠 The Ten Specialist Agents Architecture (target design)
 
 NEPTUNE strictly prohibits peer-to-peer agent chatter. All agent inputs, telemetry, and actions are coordinated through the **Central Brain State Machine**:
 
@@ -172,18 +172,6 @@ API: `GET /api/v1/daily-trend`, `/api/v1/daily-trend/agent/{symbol}`, `/api/v1/d
 
 ---
 
-## 🖥️ Interactive Command Center (legacy explainer — contains superseded V2 figures)
-
-The Next.js 14 frontend includes a dedicated **Command Center** dashboard designed for complete transparency into the algorithmic engine:
-
-- **Tab 1: Overview & Telemetry:** Real-time capital balance, CPPI cushion gauge, daily loss circuit-breaker bar, live prices, and 10-agent health checks.
-- **Tab 2: How The Algorithm Works:** Step-by-step visual explainer breaking down why each mathematical indicator exists.
-- **Tab 3: Ten Specialist Agents:** Interactive cards displaying each agent's trigger, inputs, actions, and architectural rationale.
-- **Tab 4: Interactive Capital Simulator:** Dynamic position calculator testing any capital size ($50, $100, $1,000, $10,000) with real-time risk budgeting (0.5%), stop loss, breakeven trigger, and profit lock values.
-- **Tab 5: 3-Year Stress Test Proof:** Audited year-by-year performance metrics across the 2024, 2025, and 2026 crypto cycles.
-
----
-
 ## 📁 Repository Structure
 
 ```
@@ -210,8 +198,7 @@ Trading_bot/
 ├── frontend/               # Next.js 14 / TypeScript Web Application
 │   ├── app/                # App Router Layouts & Pages
 │   │   └── (dashboard)/
-│   │       ├── live-markets/   # Live Market & Agent dashboard (home)
-│   │       └── command-center/ # Legacy explainer (superseded V2 figures)
+│   │       └── live-markets/   # Live Market & Agent dashboard (home)
 │   ├── components/         # Modular Atomic UI Components
 │   └── lib/                # API Clients, Zustand Stores, Type Definitions
 └── storage/                # Persistent Local Parquet & SQLite Data (Git-ignored)
@@ -248,15 +235,15 @@ source .venv/bin/activate
 pip install -r requirements.txt
 python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
-*API Swagger Documentation available at:* `http://127.0.0.1:8000/docs`
+*API Swagger Documentation available at:* `http://127.0.0.1:8000/api/docs`
 
-### 3. Start the Frontend Command Center
+### 3. Start the Frontend
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
-*Open your browser at:* `http://localhost:3000` (Live Market & Agent) — also `/command-center`
+*Open your browser at:* `http://localhost:3000` (Live Market & Agent)
 
 ### 4. Download data and run the research
 ```bash
