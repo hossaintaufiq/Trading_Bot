@@ -1,5 +1,7 @@
 # NEPTUNE Phased Development Roadmap (v1.0.0)
 
+> **Historical plan.** For the current state see [PROJECT_STATUS.md](PROJECT_STATUS.md).
+
 ## Document Information
 - **Project**: NEPTUNE — Autonomous Market Intelligence & Paper Trading Platform
 - **Document Version**: 1.0.0

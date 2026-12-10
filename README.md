@@ -4,7 +4,7 @@
 
 [![Python 3.12+](https://img.shields.io/badge/python-3.12+-blue.svg)](https://www.python.org/downloads/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688.svg)](https://fastapi.tiangolo.com)
-[![Next.js 14](https://img.shields.io/badge/Next.js-14.2+-black.svg)](https://nextjs.org)
+[![Next.js 16](https://img.shields.io/badge/Next.js-16-black.svg)](https://nextjs.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.0+-3178C6.svg)](https://www.typescriptlang.org)
 [![Tailwind CSS](https://img.shields.io/badge/TailwindCSS-3.4+-38B2AC.svg)](https://tailwindcss.com)
 [![Paper Trading Only](https://img.shields.io/badge/Execution-Paper%20Trading%20Only-orange.svg)](#absolute-safety-rules)
@@ -188,32 +188,23 @@ API: `GET /api/v1/daily-trend`, `/api/v1/daily-trend/agent/{symbol}`, `/api/v1/d
 
 ```
 Trading_bot/
-├── algo.md                 # Complete Mathematical & Algorithmic Blueprint
-├── AGENTS.md               # Persistent Engineering & Architecture Rules
-├── README.md               # System Overview & Quick Start
-├── docs/                   # Full Technical Documentation & Architecture
-│   ├── ARCHITECTURE_DECISIONS.md # ADR Register (ADR-001 through ADR-037)
-│   ├── PRD.md              # Product Requirements Document
-│   └── research/           # Empirical Research Papers & OOS Ledgers
-│       ├── NEPTUNE_SHR001_V2_OOS_2026_REPORT.md
-│       └── NEPTUNE_STRATEGY_HYPOTHESIS_REGISTER.md
-├── scripts/                # fetch_daily_history.py, universe_test.py
-├── backend/                # FastAPI Modular Monolith
-│   ├── app/
-│   │   ├── api/            # REST & WebSocket Endpoints
-│   │   ├── brain/          # Central Brain State Machine
-│   │   ├── domain/         # Clean Architecture Entities & Models
-│   │   ├── risk/           # CPPI Engine, Risk Limits, Circuit Breakers
-│   │   ├── simulation/     # Historical & Monte Carlo Simulation Runners
-│   │   └── strategies/     # daily_trend_v1 (current), DualTimeframeTrendV2 (superseded)
-│   └── tests/              # Pytest Test Suites (Unit, Integration, Simulation)
-├── frontend/               # Next.js 14 / TypeScript Web Application
-│   ├── app/                # App Router Layouts & Pages
-│   │   └── (dashboard)/
-│   │       └── live-markets/   # Live Market & Agent dashboard (home)
-│   ├── components/         # Modular Atomic UI Components
-│   └── lib/                # API Clients, Zustand Stores, Type Definitions
-└── storage/                # Persistent Local Parquet & SQLite Data (Git-ignored)
+├── AGENTS.md                 # Engineering rules
+├── docs/
+│   ├── PROJECT_STATUS.md     # Start here: what works, what does not
+│   ├── updates/              # One note per change set
+│   ├── research/             # Protocols and results, including failures
+│   └── ARCHITECTURE_DECISIONS.md
+├── backend/app/
+│   ├── agents/               # Specialist agents
+│   ├── brain/                # Central Brain state machine
+│   ├── risk/                 # Risk Manager (authorizes every paper order)
+│   ├── strategies/           # intraday (day trading), daily_trend, earlier research
+│   ├── simulation/           # Backtests and the paper day trader
+│   ├── data/                 # Public market data
+│   └── api/v1/endpoints/     # day_trading, daily_trend
+├── frontend/                 # Next.js dashboard: /day-trading, /live-markets
+├── scripts/                  # Data download and research runners
+└── storage/                  # Local data (not in git)
 ```
 
 ---
