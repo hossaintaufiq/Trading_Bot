@@ -906,3 +906,20 @@
   - ETHUSDT: 755 trades, gross -268, fees 559, net -826, max DD 82.8%.
   - BNBUSDT: 759 trades, gross -279, fees 585, net -864, max DD 86.4%.
   - Gross P&L is negative before fees: no edge. Time Machine on 2026-11-01 gave target 36-40% vs stop 60-64% against a 1.5R target. ORB is rejected; no profitability claim (S-07).
+
+---
+
+## ADR-039: Pre-Registered Day-Trading Search (54 Configurations) — Negative Result
+
+- **Status**: Accepted (research infrastructure; no validated strategy)
+- **Date**: 2026-12-11
+- **Context**: The project owner asked for a profitable day-trading system. ORB (ADR-038) and intraday V2
+  (ADR-037) had already failed.
+- **Decision**:
+  1. Fix the protocol before running: design 2019-22, validation 2023-24, one final test 2025-26.
+  2. Add `strategies/intraday.py` (4 rule families), `simulation/intraday_backtest.py` (every order authorized
+     by `RiskManager`), `data/market/intraday_history.py`, `scripts/day_trading_research.py`.
+- **Evidence**: best rule +68.6% design, +6.7% validation, **-11.5% final test** (t = -1.23, 357 trades).
+  Full report: `docs/research/DAY_TRADING_RESULTS.md`.
+- **Consequences**: No rule is approved for real money or described as profitable (S-07). The 2025-26 window is
+  now used up for this family of rules; further claims need new, later data (forward paper trading).
