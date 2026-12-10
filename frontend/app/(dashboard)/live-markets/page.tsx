@@ -158,7 +158,7 @@ export default function LiveMarketsPage() {
       <EquityPanel />
 
       <p className="pb-6 text-xs leading-relaxed text-slate-500">
-        Paper trading only: no real funds, no exchange orders. Results come from past data and do not promise future profit. Strategy: daily trend-following (ADR-037).
+        Paper trading only: no real funds, no exchange orders. Results come from past data and do not promise future profit. Strategy: daily trend-following (ADR-037). It puts each coin&apos;s whole share into a trade and does not apply the risk limits used on the Day Trading page; in testing it has fallen as much as 38% from its peak.
       </p>
     </div>
   );

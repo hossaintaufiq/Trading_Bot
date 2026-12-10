@@ -936,3 +936,17 @@
   context. Paper decisions use their own database, `storage/db/neptune_paper.db`.
 - **Consequences**: Live paper results stay comparable to the backtest. Letting analysts veto trades would need
   its own pre-registered test.
+
+---
+
+## ADR-041: `daily_trend_v1` Is a Research View Outside the Risk Manager
+
+- **Status**: Accepted as a documented deviation from S-04; owner may reverse it
+- **Date**: 2026-12-11
+- **Context**: `daily_trend_v1` allocates a third of the account to each of BTC/ETH/BNB with no stop-based
+  sizing, and can hold three positions (limit: two). It has no take-profit target, so the Risk Manager's
+  minimum 1.5:1 check does not fit it.
+- **Decision**: Treat it as a historical simulation shown for research, label it so in the UI, and never
+  connect it to the paper order pipeline. The day trader (ADR-040) is the only path that creates paper orders.
+- **Consequences**: To promote it to paper trading, either redesign it to pass the Risk Manager and re-test,
+  or amend the rules by ADR.

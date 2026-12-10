@@ -180,7 +180,7 @@ Open `http://localhost:3000`; it goes to **Live Market & Agent**, built to be un
 
 This page shows the daily strategy only. The multi-agent pipeline is on the Day Trading page.
 
-API: `GET /api/v1/daily-trend`, `/api/v1/daily-trend/agent/{symbol}`, `/api/v1/daily-trend/account?start=`, `/api/v1/simulation/{2024|2025|2026}`.
+API: `GET /api/v1/daily-trend`, `/api/v1/daily-trend/agent/{symbol}`, `/api/v1/daily-trend/account?start=`.
 
 ---
 
@@ -265,7 +265,8 @@ python scripts/fetch_daily_history.py
 # Decimal-accounted backtest of daily_trend_v1 (train 2018-23, test 2024-26)
 cd backend && python -m app.simulation.daily_trend_backtest && cd ..
 
-# 36-coin robustness check
+# 36-coin robustness check (downloads the full coin list first)
+python scripts/fetch_daily_history.py --universe
 python scripts/universe_test.py
 
 # Full test suite (run from the repo root)
