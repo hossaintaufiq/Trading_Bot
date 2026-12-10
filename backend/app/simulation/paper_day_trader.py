@@ -5,10 +5,13 @@ The rule is the one chosen in ADR-039, and it FAILED its final test. This exists
 evidence. It places no orders anywhere (S-01); every paper order is authorized by the RiskManager (S-04).
 """
 from decimal import Decimal
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 import pandas as pd
 
+from app.brain.central_brain import CentralBrain
+from app.database.decision_log import IDecisionLog, InMemoryDecisionLog
+from app.risk.risk_manager import RiskManager
 from app.simulation.intraday_backtest import candidates_for, run_portfolio
 from app.strategies.intraday import Features, Rule, find_setups
 
@@ -42,13 +45,17 @@ def watch_row(symbol: str, f: Features, now: pd.Timestamp) -> Dict[str, Any]:
     return row
 
 
-def build_snapshot(frames: Dict[str, pd.DataFrame], now: pd.Timestamp,
-                   start: pd.Timestamp = FORWARD_START) -> Dict[str, Any]:
+def build_snapshot(frames: Dict[str, pd.DataFrame], now: pd.Timestamp, start: pd.Timestamp = FORWARD_START,
+                   log: Optional[IDecisionLog] = None) -> Dict[str, Any]:
+    log = log if log is not None else InMemoryDecisionLog()
     features = {s: Features(df) for s, df in frames.items()}
     cands = [c for s, f in features.items()
              for c in candidates_for(s, f, RULE, include_open=True) if c.fill_time >= start]
     still_open = {(c.symbol, c.fill_time) for c in cands if c.reason == "open"}
-    res = run_portfolio(cands, RULE.name, INITIAL, breaker=True)
+    risk_manager = RiskManager()
+    brain = CentralBrain(frames, risk_manager, log, INITIAL)
+    res = run_portfolio(cands, RULE.name, INITIAL, risk_manager=risk_manager,
+                        authorize=brain.authorize, on_close=brain.on_close)
     trades: List[Dict[str, Any]] = [{
         "symbol": t.symbol,
         "entry_time": t.entry_time.isoformat(),
@@ -77,4 +84,6 @@ def build_snapshot(frames: Dict[str, pd.DataFrame], now: pd.Timestamp,
         "blocked_by_risk_manager": res.rejections,
         "trades": trades[:100],
         "watchlist": [watch_row(s, f, now) for s, f in features.items()],
+        "audit": brain.audit or None,
+        "activity": [{k: d[k] for k in ("signal_id", "to_state", "reason", "timestamp")} for d in log.recent(30)],
     }

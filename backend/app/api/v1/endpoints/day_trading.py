@@ -7,6 +7,7 @@ import pandas as pd
 from fastapi import APIRouter
 
 from app.data.market.intraday_history import SYMBOLS, fetch_hourly
+from app.database.decision_log import SqliteDecisionLog
 from app.simulation.paper_day_trader import FORWARD_START, HISTORY_DAYS, build_snapshot
 
 log = logging.getLogger(__name__)
@@ -25,7 +26,7 @@ def refresh() -> Dict[str, Any]:
         new = fetch_hourly(symbol, since)
         merged = new if old is None else pd.concat([old, new])
         _frames[symbol] = merged.drop_duplicates("timestamp", keep="last").reset_index(drop=True)
-    return build_snapshot(_frames, pd.Timestamp.now(tz="UTC"))
+    return build_snapshot(_frames, pd.Timestamp.now(tz="UTC"), log=SqliteDecisionLog())
 
 
 async def refresh_forever() -> None:

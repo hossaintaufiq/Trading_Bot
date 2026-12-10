@@ -12,7 +12,10 @@ interface WatchRow {
   symbol: string; price: number; buy_above: number | null;
   status: "watching" | "signalled_today" | "no_trade_downtrend" | "waiting_for_data";
 }
+interface Activity { signal_id: string; to_state: string; reason: string; timestamp: string }
 interface Snapshot {
+  activity: Activity[];
+  audit: { explanation: string } | null;
   status: "ok";
   backtest: { design_2019_2022_pct: number; validation_2023_2024_pct: number; final_test_2025_2026_pct: number; passed: boolean };
   forward_start: string; data_through: string; stale: boolean; initial: number; equity: number; net_pnl: number;
@@ -133,6 +136,26 @@ export default function DayTradingPage() {
                   ))}
                 </tbody>
               </table>
+            )}
+          </section>
+
+          <section className="surface p-4">
+            <h2 className="mb-1 text-base font-semibold text-white">What the agents did</h2>
+            {data.audit && <p className="mb-3 text-sm text-slate-400">Auditor: {data.audit.explanation}</p>}
+            {data.activity.length === 0 ? (
+              <p className="text-sm text-slate-400">Nothing yet. Steps appear here when a coin signals a trade.</p>
+            ) : (
+              <ul className="space-y-1.5 text-sm">
+                {data.activity.map((a) => (
+                  <li key={`${a.signal_id}-${a.to_state}`} className="flex flex-col gap-0.5 border-t border-white/[0.06] pt-1.5 sm:flex-row sm:gap-3">
+                    <span className="shrink-0 text-xs text-slate-500">{when(a.timestamp)}</span>
+                    <span className={`shrink-0 text-xs font-medium ${a.to_state === "REJECTED" ? "text-bear" : "text-slate-300"}`}>
+                      {a.to_state.replaceAll("_", " ")}
+                    </span>
+                    <span className="text-slate-400">{coin(a.signal_id.split(":")[1] ?? "")} · {a.reason}</span>
+                  </li>
+                ))}
+              </ul>
             )}
           </section>
 

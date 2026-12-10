@@ -923,3 +923,16 @@
   Full report: `docs/research/DAY_TRADING_RESULTS.md`.
 - **Consequences**: No rule is approved for real money or described as profitable (S-07). The 2025-26 window is
   now used up for this family of rules; further claims need new, later data (forward paper trading).
+
+---
+
+## ADR-040: Central Brain in the Paper Day Trader; Analysts Advise, Gates Decide
+
+- **Status**: Accepted
+- **Date**: 2026-12-11
+- **Context**: A-06 requires agent communication through a Central Brain, which did not exist.
+- **Decision**: `CentralBrain` runs each paper signal through the AGENTS.md state machine. Only the Signal
+  Validator, Risk Manager and Execution Manager can stop a trade. Analyst and simulation outputs are stored as
+  context. Paper decisions use their own database, `storage/db/neptune_paper.db`.
+- **Consequences**: Live paper results stay comparable to the backtest. Letting analysts veto trades would need
+  its own pre-registered test.

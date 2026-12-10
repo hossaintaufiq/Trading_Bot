@@ -8,13 +8,13 @@ Whatever is still open is sold at the close of the last bar of the UTC day.
 from dataclasses import dataclass, field
 from decimal import ROUND_DOWN, Decimal
 from math import sqrt
-from typing import Dict, List, Optional
+from typing import Callable, Dict, List, Optional
 
 import numpy as np
 import pandas as pd
 
 from app.agents.strategy_analyst import RawCandidateSignal
-from app.risk.risk_manager import RiskManager
+from app.risk.risk_manager import RiskEvaluationResult, RiskManager
 from app.strategies.intraday import Features, Rule, find_setups
 
 FEE = Decimal("0.001")
@@ -49,6 +49,7 @@ class Trade:
     net_r: float
     reason: str
     risk_token: str
+    signal_id: str
 
 
 @dataclass
@@ -58,6 +59,19 @@ class Position:
     position_size: Decimal
     entry_price: Decimal
     trade: Trade
+
+
+@dataclass
+class AccountState:
+    """The account as it stands when a new signal arrives."""
+    equity: Decimal
+    peak_equity: Decimal
+    day_start_equity: Decimal
+    day_pnl: Decimal
+    open_positions: List[Position]
+
+
+Authorizer = Callable[[Candidate, RawCandidateSignal, AccountState], RiskEvaluationResult]
 
 
 @dataclass
@@ -113,7 +127,12 @@ def candidates_for(symbol: str, f: Features, rule: Rule, include_open: bool = Fa
 
 def run_portfolio(cands: List[Candidate], rule_name: str, initial: Decimal = Decimal("1000"),
                   breaker: bool = True, fee: Decimal = FEE, penalty: Decimal = PRICE_PENALTY,
-                  risk_manager: Optional[RiskManager] = None) -> Result:
+                  risk_manager: Optional[RiskManager] = None, authorize: Optional[Authorizer] = None,
+                  on_close: Optional[Callable[[Trade], None]] = None) -> Result:
+    """
+    `authorize` lets the Central Brain run the full approval chain; it must end in a RiskManager decision.
+    `on_close` is told about each finished trade (not the ones still open).
+    """
     rm = risk_manager or RiskManager(max_drawdown_pct=Decimal("0.05") if breaker else Decimal("1"))
     equity = peak = day_start = initial
     day_pnl, current_day = Decimal(0), None
@@ -133,6 +152,8 @@ def run_portfolio(cands: List[Candidate], rule_name: str, initial: Decimal = Dec
             res.max_drawdown = max(res.max_drawdown, (peak - equity) / peak)
             res.trades.append(p.trade)
             open_pos.remove(p)
+            if on_close and p.trade.reason != "open":
+                on_close(p.trade)
 
     for c in sorted(cands, key=lambda c: (c.fill_time, c.symbol)):
         settle(c.fill_time)
@@ -146,7 +167,11 @@ def run_portfolio(cands: List[Candidate], rule_name: str, initial: Decimal = Dec
             entry_price=c.signal_price, suggested_stop_loss=c.stop, suggested_take_profit=c.target,
             risk_reward_ratio=round((c.target - c.signal_price) / risk, 4), raw_confidence=0.5,
             rationale=rule_name)
-        verdict = rm.evaluate_signal(signal, equity, peak, day_start, day_pnl, open_pos, c.signal_time.isoformat())
+        if authorize:
+            verdict = authorize(c, signal, AccountState(equity, peak, day_start, day_pnl, list(open_pos)))
+        else:
+            verdict = rm.evaluate_signal(signal, equity, peak, day_start, day_pnl, open_pos,
+                                         c.signal_time.isoformat())
         if not verdict.approved:
             res.rejections[verdict.rejection_code] = res.rejections.get(verdict.rejection_code, 0) + 1
             continue
@@ -162,7 +187,7 @@ def run_portfolio(cands: List[Candidate], rule_name: str, initial: Decimal = Dec
         gross = qty * (_d(c.raw_exit) - _d(c.raw_entry))
         net_r = float(net / (qty * max(entry - _d(c.stop), entry * Decimal("0.001"))))
         trade = Trade(c.symbol, c.fill_time, c.exit_time, entry, exit_px, qty, fees, net, gross, net_r,
-                      c.reason, verdict.risk_approval_token)
+                      c.reason, verdict.risk_approval_token, signal.signal_id)
         open_pos.append(Position(c.symbol, qty, entry, trade))
     settle(None)
     res.final = equity

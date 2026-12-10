@@ -19,7 +19,7 @@
 
 **NEPTUNE** is a cryptocurrency paper-trading research platform. Its design calls for ten specialist agents coordinated by a Central Brain; **that orchestration is not built yet** (see the status note below). Its current research strategy is a low-turnover **daily trend-following** rule (`daily_trend_v1`); the earlier intraday V2 strategy (4h/1h with CPPI sizing and a profit-lock ratchet) is retained for research but was found unprofitable.
 
-> **Implementation status:** built: market data, backtest engines, portfolio ledger, Risk Manager, five analysis agents (scanner, trend, momentum, volume, strategy), live dashboard. **Not built:** Central Brain, Signal Validator, News Analyst, Execution Manager, Performance Auditor. `daily_trend_v1` does not currently pass through the Risk Manager.
+> **Implementation status:** all ten agents and the Central Brain run in the paper day trader (`/day-trading`): every signal is analysed, validated, simulated, risk-checked, filled and audited, with each state change saved to `storage/db/neptune_paper.db`. The News Analyst has no event calendar connected. `daily_trend_v1` (the Live Market page) does **not** go through the Brain or the Risk Manager.
 
 ```
                                   ┌────────────────────────┐
@@ -88,7 +88,7 @@ By calendar year (36 coins): 2024 +71%, **2025 −5%, 2026 −7%**. A $1,000 pap
 
 ---
 
-## 🧠 The Ten Specialist Agents Architecture (target design)
+## 🧠 The Ten Specialist Agents Architecture
 
 NEPTUNE strictly prohibits peer-to-peer agent chatter. All agent inputs, telemetry, and actions are coordinated through the **Central Brain State Machine**:
 
@@ -178,7 +178,7 @@ Open `http://localhost:3000`; it goes to **Live Market & Agent**, built to be un
 
 **UI design (2026-11-14):** premium dark theme with a single iris accent, glass-style surfaces, smooth curved chart lines and curved (wavy) underlines instead of straight ones. Fully responsive: sidebar on desktop (≥1024px), sticky top bar with slide-in menu on tablet/phone, stacked market cards, horizontally scrollable switchers and wallet table. Shared chart styling lives in `frontend/components/live/chartTheme.ts`; design tokens in `frontend/tailwind.config.js` and `frontend/app/globals.css`.
 
-Only the strategy agent is implemented and shown; the other nine specialist agents are specified but not active, and no activity is invented for them.
+This page shows the daily strategy only. The multi-agent pipeline is on the Day Trading page.
 
 API: `GET /api/v1/daily-trend`, `/api/v1/daily-trend/agent/{symbol}`, `/api/v1/daily-trend/account?start=`, `/api/v1/simulation/{2024|2025|2026}`.
 
