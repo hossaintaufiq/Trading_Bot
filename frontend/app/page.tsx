@@ -1,9 +1,7 @@
 import type { Route } from "next";
 import Link from "next/link";
 import { FAQ, FEATURES, PLANS, STEPS } from "./landing-content";
-
-/** Set NEXT_PUBLIC_CONTACT_EMAIL in frontend/.env.local to enable the contact button. */
-const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
+import { CONTACT } from "./lib/contact";
 
 const primary =
   "inline-flex items-center justify-center rounded-full bg-gradient-to-b from-iris-500 to-iris-600 px-6 py-3 text-sm font-semibold text-white shadow-glow transition hover:brightness-110";
@@ -28,7 +26,8 @@ export default function LandingPage() {
           <a href="#features" className="hidden hover:text-slate-100 sm:inline">Features</a>
           <a href="#pricing" className="hover:text-slate-100">Pricing</a>
           <a href="#faq" className="hidden hover:text-slate-100 sm:inline">FAQ</a>
-          <Link href="/day-trading" className="hover:text-slate-100">Dashboard</Link>
+          <Link href="/guide" className="hidden hover:text-slate-100 sm:inline">Guide</Link>
+          <Link href="/dashboard" className="hover:text-slate-100">Dashboard</Link>
         </nav>
       </header>
 
@@ -46,7 +45,7 @@ export default function LandingPage() {
           </p>
           <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
             <a href="#pricing" className={primary}>See pricing</a>
-            <Link href="/day-trading" className={secondary}>Try practice trading</Link>
+            <Link href="/dashboard" className={secondary}>Try practice trading</Link>
           </div>
         </section>
 
@@ -132,19 +131,18 @@ export default function LandingPage() {
         </Section>
 
         <Section id="contact" title="Have an idea to test?">
-          <div className="text-center">
-            {CONTACT_EMAIL ? (
-              <a href={`mailto:${CONTACT_EMAIL}`} className={primary}>Email us</a>
-            ) : (
-              <p className="text-sm text-slate-400">Requests open soon.</p>
-            )}
+          <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <a href={`mailto:${CONTACT.email}`} className={primary}>Email us</a>
+            <a href={`tel:${CONTACT.phone}`} className={secondary}>Call {CONTACT.phone}</a>
           </div>
+          <p className="mt-4 break-all text-center text-sm text-slate-400">{CONTACT.email}</p>
         </Section>
       </main>
 
       <footer className="border-t border-white/[0.06] py-8 text-center text-xs leading-relaxed text-slate-500">
         NEPTUNE is a research and education tool. It does not execute real trades, manage funds or give financial advice.
         Past results, simulated or real, do not predict future results.
+        <div className="mt-3 text-slate-400">{CONTACT.email} · {CONTACT.phone}</div>
       </footer>
     </div>
   );
