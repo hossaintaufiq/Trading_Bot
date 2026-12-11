@@ -10,6 +10,7 @@ import PaperAccount from "@/components/live/PaperAccount";
 import {
   type Agent, type FeedEvent, NAMES, SYMBOLS, type Symbol, niceDate, pct, usd,
 } from "@/components/live/types";
+import { PageHeader } from "@/components/ui";
 
 const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1";
 
@@ -117,12 +118,9 @@ export default function LiveMarketsPage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-5 p-4 sm:space-y-6 sm:p-6 lg:p-8">
-      <div>
-        <h1 className="text-2xl font-semibold sm:text-3xl"><span className="curve-underline">Live Market &amp; Trading Agent</span></h1>
-        <p className="mt-2 max-w-2xl text-sm text-slate-400">
-          Watch the real market live and see exactly when the practice-money agent buys and sells. No real money is used.
-        </p>
-      </div>
+      <PageHeader title="Live Market">
+        Watch the real market live and see exactly when the practice-money agent buys and sells. No real money is used.
+      </PageHeader>
 
       {flash && (
         <div className={`flex flex-col gap-3 rounded-2xl border p-4 sm:flex-row sm:items-center sm:justify-between ${flash.kind === "BUY" ? "border-bull/30 bg-bull/10 text-bull" : "border-bear/30 bg-bear/10 text-bear"}`}>

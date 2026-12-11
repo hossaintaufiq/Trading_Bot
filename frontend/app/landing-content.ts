@@ -41,7 +41,7 @@ export const PLANS = [
     text: "Learn how a strategy behaves without risking anything.",
     items: ["Live market dashboard", "Simulated day trading", "Risk limits and decision log"],
     cta: "Open the dashboard",
-    href: "/day-trading",
+    href: "/dashboard",
     featured: false,
   },
   {
