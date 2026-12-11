@@ -4,7 +4,7 @@
 
 [![Python 3.12+](https://img.shields.io/badge/python-3.12+-blue.svg)](https://www.python.org/downloads/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688.svg)](https://fastapi.tiangolo.com)
-[![Next.js 14](https://img.shields.io/badge/Next.js-14.2+-black.svg)](https://nextjs.org)
+[![Next.js 16](https://img.shields.io/badge/Next.js-16-black.svg)](https://nextjs.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.0+-3178C6.svg)](https://www.typescriptlang.org)
 [![Tailwind CSS](https://img.shields.io/badge/TailwindCSS-3.4+-38B2AC.svg)](https://tailwindcss.com)
 [![Paper Trading Only](https://img.shields.io/badge/Execution-Paper%20Trading%20Only-orange.svg)](#absolute-safety-rules)
@@ -17,9 +17,9 @@
 
 ## 🌟 Executive Overview
 
-**NEPTUNE** is an autonomous cryptocurrency quantitative trading platform engineered around **Ten Specialist AI Agents** orchestrated by an asynchronous **Central Brain**. Its current research strategy is a low-turnover **daily trend-following** rule (`daily_trend_v1`); the earlier intraday V2 strategy (4h/1h with CPPI sizing and a profit-lock ratchet) is retained for research but was found unprofitable.
+**NEPTUNE** is a cryptocurrency paper-trading research platform. Its design calls for ten specialist agents coordinated by a Central Brain; **that orchestration is not built yet** (see the status note below). Its current research strategy is a low-turnover **daily trend-following** rule (`daily_trend_v1`); the earlier intraday V2 strategy (4h/1h with CPPI sizing and a profit-lock ratchet) is retained for research but was found unprofitable.
 
-Every paper trade is subjected to rigorous Monte Carlo simulation and must be unconditionally approved by an independent **Risk Manager** before execution.
+> **Implementation status:** all ten agents and the Central Brain run in the paper day trader (`/day-trading`): every signal is analysed, validated, simulated, risk-checked, filled and audited, with each state change saved to `storage/db/neptune_paper.db`. The News Analyst has no event calendar connected. `daily_trend_v1` (the Live Market page) does **not** go through the Brain or the Risk Manager.
 
 ```
                                   ┌────────────────────────┐
@@ -42,6 +42,18 @@ Every paper trade is subjected to rigorous Monte Carlo simulation and must be un
                                   │ +1.0R B/E ➔ +2.0R Lock │
                                   └────────────────────────┘
 ```
+
+---
+
+## ⏱️ Day Trading (paper) — `/day-trading`
+
+Buys a coin when an hourly close breaks out above today's open, and sells by the end of the UTC day. Runs on live
+public hourly candles for 10 coins; every paper order is authorized by the Risk Manager.
+
+> ⚠️ **Not profitable on unseen data:** +68.6% (2019-22, where it was chosen), +6.7% (2023-24),
+> **-11.5% (2025-26)**. See [docs/research/DAY_TRADING_RESULTS.md](docs/research/DAY_TRADING_RESULTS.md).
+
+API: `GET /api/v1/day-trading`.
 
 ---
 
@@ -166,21 +178,9 @@ Open `http://localhost:3000`; it goes to **Live Market & Agent**, built to be un
 
 **UI design (2026-11-14):** premium dark theme with a single iris accent, glass-style surfaces, smooth curved chart lines and curved (wavy) underlines instead of straight ones. Fully responsive: sidebar on desktop (≥1024px), sticky top bar with slide-in menu on tablet/phone, stacked market cards, horizontally scrollable switchers and wallet table. Shared chart styling lives in `frontend/components/live/chartTheme.ts`; design tokens in `frontend/tailwind.config.js` and `frontend/app/globals.css`.
 
-Only the strategy agent is implemented and shown; the other nine specialist agents are specified but not active, and no activity is invented for them.
+This page shows the daily strategy only. The multi-agent pipeline is on the Day Trading page.
 
-API: `GET /api/v1/daily-trend`, `/api/v1/daily-trend/agent/{symbol}`, `/api/v1/daily-trend/account?start=`, `/api/v1/simulation/{2024|2025|2026}`.
-
----
-
-## 🖥️ Interactive Command Center (legacy explainer — contains superseded V2 figures)
-
-The Next.js 14 frontend includes a dedicated **Command Center** dashboard designed for complete transparency into the algorithmic engine:
-
-- **Tab 1: Overview & Telemetry:** Real-time capital balance, CPPI cushion gauge, daily loss circuit-breaker bar, live prices, and 10-agent health checks.
-- **Tab 2: How The Algorithm Works:** Step-by-step visual explainer breaking down why each mathematical indicator exists.
-- **Tab 3: Ten Specialist Agents:** Interactive cards displaying each agent's trigger, inputs, actions, and architectural rationale.
-- **Tab 4: Interactive Capital Simulator:** Dynamic position calculator testing any capital size ($50, $100, $1,000, $10,000) with real-time risk budgeting (0.5%), stop loss, breakeven trigger, and profit lock values.
-- **Tab 5: 3-Year Stress Test Proof:** Audited year-by-year performance metrics across the 2024, 2025, and 2026 crypto cycles.
+API: `GET /api/v1/daily-trend`, `/api/v1/daily-trend/agent/{symbol}`, `/api/v1/daily-trend/account?start=`.
 
 ---
 
@@ -188,33 +188,23 @@ The Next.js 14 frontend includes a dedicated **Command Center** dashboard design
 
 ```
 Trading_bot/
-├── algo.md                 # Complete Mathematical & Algorithmic Blueprint
-├── AGENTS.md               # Persistent Engineering & Architecture Rules
-├── README.md               # System Overview & Quick Start
-├── docs/                   # Full Technical Documentation & Architecture
-│   ├── ARCHITECTURE_DECISIONS.md # ADR Register (ADR-001 through ADR-037)
-│   ├── PRD.md              # Product Requirements Document
-│   └── research/           # Empirical Research Papers & OOS Ledgers
-│       ├── NEPTUNE_SHR001_V2_OOS_2026_REPORT.md
-│       └── NEPTUNE_STRATEGY_HYPOTHESIS_REGISTER.md
-├── scripts/                # fetch_daily_history.py, universe_test.py
-├── backend/                # FastAPI Modular Monolith
-│   ├── app/
-│   │   ├── api/            # REST & WebSocket Endpoints
-│   │   ├── brain/          # Central Brain State Machine
-│   │   ├── domain/         # Clean Architecture Entities & Models
-│   │   ├── risk/           # CPPI Engine, Risk Limits, Circuit Breakers
-│   │   ├── simulation/     # Historical & Monte Carlo Simulation Runners
-│   │   └── strategies/     # daily_trend_v1 (current), DualTimeframeTrendV2 (superseded)
-│   └── tests/              # Pytest Test Suites (Unit, Integration, Simulation)
-├── frontend/               # Next.js 14 / TypeScript Web Application
-│   ├── app/                # App Router Layouts & Pages
-│   │   └── (dashboard)/
-│   │       ├── live-markets/   # Live Market & Agent dashboard (home)
-│   │       └── command-center/ # Legacy explainer (superseded V2 figures)
-│   ├── components/         # Modular Atomic UI Components
-│   └── lib/                # API Clients, Zustand Stores, Type Definitions
-└── storage/                # Persistent Local Parquet & SQLite Data (Git-ignored)
+├── AGENTS.md                 # Engineering rules
+├── docs/
+│   ├── PROJECT_STATUS.md     # Start here: what works, what does not
+│   ├── updates/              # One note per change set
+│   ├── research/             # Protocols and results, including failures
+│   └── ARCHITECTURE_DECISIONS.md
+├── backend/app/
+│   ├── agents/               # Specialist agents
+│   ├── brain/                # Central Brain state machine
+│   ├── risk/                 # Risk Manager (authorizes every paper order)
+│   ├── strategies/           # intraday (day trading), daily_trend, earlier research
+│   ├── simulation/           # Backtests and the paper day trader
+│   ├── data/                 # Public market data
+│   └── api/v1/endpoints/     # day_trading, daily_trend
+├── frontend/                 # Next.js dashboard: /day-trading, /live-markets
+├── scripts/                  # Data download and research runners
+└── storage/                  # Local data (not in git)
 ```
 
 ---
@@ -248,15 +238,15 @@ source .venv/bin/activate
 pip install -r requirements.txt
 python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
-*API Swagger Documentation available at:* `http://127.0.0.1:8000/docs`
+*API Swagger Documentation available at:* `http://127.0.0.1:8000/api/docs`
 
-### 3. Start the Frontend Command Center
+### 3. Start the Frontend
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
-*Open your browser at:* `http://localhost:3000` (Live Market & Agent) — also `/command-center`
+*Open your browser at:* `http://localhost:3000` (Live Market & Agent)
 
 ### 4. Download data and run the research
 ```bash
@@ -266,7 +256,8 @@ python scripts/fetch_daily_history.py
 # Decimal-accounted backtest of daily_trend_v1 (train 2018-23, test 2024-26)
 cd backend && python -m app.simulation.daily_trend_backtest && cd ..
 
-# 36-coin robustness check
+# 36-coin robustness check (downloads the full coin list first)
+python scripts/fetch_daily_history.py --universe
 python scripts/universe_test.py
 
 # Full test suite (run from the repo root)

@@ -906,3 +906,47 @@
   - ETHUSDT: 755 trades, gross -268, fees 559, net -826, max DD 82.8%.
   - BNBUSDT: 759 trades, gross -279, fees 585, net -864, max DD 86.4%.
   - Gross P&L is negative before fees: no edge. Time Machine on 2026-11-01 gave target 36-40% vs stop 60-64% against a 1.5R target. ORB is rejected; no profitability claim (S-07).
+
+---
+
+## ADR-039: Pre-Registered Day-Trading Search (54 Configurations) — Negative Result
+
+- **Status**: Accepted (research infrastructure; no validated strategy)
+- **Date**: 2026-12-11
+- **Context**: The project owner asked for a profitable day-trading system. ORB (ADR-038) and intraday V2
+  (ADR-037) had already failed.
+- **Decision**:
+  1. Fix the protocol before running: design 2019-22, validation 2023-24, one final test 2025-26.
+  2. Add `strategies/intraday.py` (4 rule families), `simulation/intraday_backtest.py` (every order authorized
+     by `RiskManager`), `data/market/intraday_history.py`, `scripts/day_trading_research.py`.
+- **Evidence**: best rule +68.6% design, +6.7% validation, **-11.5% final test** (t = -1.23, 357 trades).
+  Full report: `docs/research/DAY_TRADING_RESULTS.md`.
+- **Consequences**: No rule is approved for real money or described as profitable (S-07). The 2025-26 window is
+  now used up for this family of rules; further claims need new, later data (forward paper trading).
+
+---
+
+## ADR-040: Central Brain in the Paper Day Trader; Analysts Advise, Gates Decide
+
+- **Status**: Accepted
+- **Date**: 2026-12-11
+- **Context**: A-06 requires agent communication through a Central Brain, which did not exist.
+- **Decision**: `CentralBrain` runs each paper signal through the AGENTS.md state machine. Only the Signal
+  Validator, Risk Manager and Execution Manager can stop a trade. Analyst and simulation outputs are stored as
+  context. Paper decisions use their own database, `storage/db/neptune_paper.db`.
+- **Consequences**: Live paper results stay comparable to the backtest. Letting analysts veto trades would need
+  its own pre-registered test.
+
+---
+
+## ADR-041: `daily_trend_v1` Is a Research View Outside the Risk Manager
+
+- **Status**: Accepted as a documented deviation from S-04; owner may reverse it
+- **Date**: 2026-12-11
+- **Context**: `daily_trend_v1` allocates a third of the account to each of BTC/ETH/BNB with no stop-based
+  sizing, and can hold three positions (limit: two). It has no take-profit target, so the Risk Manager's
+  minimum 1.5:1 check does not fit it.
+- **Decision**: Treat it as a historical simulation shown for research, label it so in the UI, and never
+  connect it to the paper order pipeline. The day trader (ADR-040) is the only path that creates paper orders.
+- **Consequences**: To promote it to paper trading, either redesign it to pass the Risk Manager and re-test,
+  or amend the rules by ADR.
