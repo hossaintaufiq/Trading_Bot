@@ -2,11 +2,12 @@
 NEPTUNE Backend Configuration
 All settings loaded from environment variables / .env file.
 """
+import json
 from functools import lru_cache
-from typing import List
+from typing import Annotated, List
 
 from pydantic import field_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
 class Settings(BaseSettings):
@@ -65,11 +66,20 @@ class Settings(BaseSettings):
 
     # Security
     secret_key: str = "CHANGE_ME_IN_PRODUCTION"
-    cors_origins: List[str] = ["http://localhost:3000"]
+    cors_origins: Annotated[List[str], NoDecode] = ["http://localhost:3000"]
 
     # Exchange API — MUST remain empty in v1
     exchange_api_key: str = ""
     exchange_api_secret: str = ""
+
+    @field_validator("cors_origins", mode="before")
+    @classmethod
+    def split_origins(cls, v):
+        """Accept comma-separated text (as in .env.example) or a JSON list."""
+        if isinstance(v, str):
+            v = v.strip()
+            return json.loads(v) if v.startswith("[") else [o.strip() for o in v.split(",") if o.strip()]
+        return v
 
     @field_validator("exchange_api_key", "exchange_api_secret")
     @classmethod
