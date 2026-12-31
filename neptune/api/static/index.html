@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEPTUNE</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header>
+  <h1>NEPTUNE</h1>
+  <label>Account
+    <select id="mode"><option value="paper">Paper</option><option value="testnet">Testnet</option><option value="live">Live</option></select>
+  </label>
+</header>
+<p id="banner" role="status"></p>
+<section class="tiles" id="tiles"></section>
+<section>
+  <h2>Equity (USDT)</h2>
+  <div id="chart"></div>
+  <details><summary>Show as table</summary><div class="scroll"><table id="equity-table"></table></div></details>
+</section>
+<section><h2>Target portfolio</h2><div class="scroll"><table id="target"></table></div></section>
+<section><h2>Recent fills</h2><div class="scroll"><table id="fills"></table></div></section>
+<section><h2>Why live trading is blocked</h2><ul id="blockers"></ul></section>
+<script src="/static/app.js"></script>
+</body>
+</html>
