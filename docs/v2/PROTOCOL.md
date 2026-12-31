@@ -89,3 +89,16 @@ the round 1 selection. The holdout pass mark is unchanged.
 
 **Cost of this round:** validation is no longer clean evidence, since it now helps
 choose. Only the holdout and forward paper trading still are.
+
+### 2. Models, tuning and long replay (2026-12-31, after the holdout failed)
+
+**What had been seen:** everything, including the holdout. Nothing run under this
+amendment can pass or replace the holdout verdict. It was requested by the owner.
+
+- Walk-forward models: ridge, gradient boosting, small neural net; each with weight
+  smoothing of 0, 3 or 7 days half-life. The frozen rule gets the same smoothing.
+- Two picks are reported: **honest** (best weakest-period Sharpe on 2020-24, then
+  read on 2025-26) and **hindsight** (best 2025-26 Sharpe, which is fitting to the
+  test data and is not evidence).
+- Bitcoin only, from 2011: long-or-cash trend rules, re-chosen every January from
+  earlier years only. Data: Coin Metrics daily reference price (starts 2010-07).
