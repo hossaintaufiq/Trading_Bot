@@ -1,38 +1,76 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NEPTUNE</title>
+<title>NEPTUNE Terminal</title>
 <link rel="stylesheet" href="/static/app.css">
 </head>
 <body>
-<header>
-  <h1>NEPTUNE</h1>
-  <label>Account
-    <select id="mode"><option value="paper">Paper</option><option value="testnet">Testnet</option><option value="live">Live</option></select>
-  </label>
+<header class="top">
+  <h1>NEPTUNE <span>Terminal</span></h1>
+  <span class="pill" id="state">Loading…</span>
+  <div class="spacer"></div>
+  <span class="muted" id="clock"></span>
+  <label>Account <select id="mode"><option value="paper">Paper</option><option value="testnet">Testnet</option><option value="live">Live</option></select></label>
+  <button id="theme" type="button">Light / dark</button>
 </header>
 <p id="banner" role="status"></p>
-<section class="tiles" id="tiles"></section>
-<section>
-  <h2>Equity (USDT)</h2>
-  <div id="chart"></div>
-  <details><summary>Show as table</summary><div class="scroll"><table id="equity-table"></table></div></details>
-</section>
-<section>
-  <h2>What the bot is doing</h2>
+<section class="kpis" id="tiles"></section>
+
+<main class="workspace">
+  <aside class="panel">
+    <div class="panel-head"><h2>Contracts</h2><input id="search" placeholder="Search" aria-label="Search contracts"></div>
+    <div class="list" id="watch"></div>
+  </aside>
+
+  <section class="panel chart-panel">
+    <div class="panel-head">
+      <h2 id="chart-title">BTCUSDT</h2>
+      <span class="muted" id="chart-position"></span>
+      <div class="spacer"></div>
+      <div class="seg" id="intervals">
+        <button data-i="15m" aria-pressed="false">15m</button><button data-i="1h" aria-pressed="true">1h</button>
+        <button data-i="4h" aria-pressed="false">4h</button><button data-i="1d" aria-pressed="false">1D</button>
+      </div>
+      <div class="seg" id="studies">
+        <button data-s="ema" aria-pressed="true">EMA 20/50</button><button data-s="rsi" aria-pressed="true">RSI</button>
+        <button data-s="funding" aria-pressed="true">Funding</button>
+      </div>
+    </div>
+    <div class="ohlc" id="ohlc">&nbsp;</div>
+    <canvas id="candles" aria-label="Candlestick chart with volume and your fills"></canvas>
+    <p class="note">Scroll to zoom, drag to move. ▲ your buys, ▼ your sells. Dashed line: your average entry.</p>
+  </section>
+</main>
+
+<nav class="tabs" id="tabs">
+  <button data-t="signals" aria-selected="true">Bot actions</button>
+  <button data-t="positions" aria-selected="false">Positions</button>
+  <button data-t="tm" aria-selected="false">Time Machine</button>
+  <button data-t="performance" aria-selected="false">Performance</button>
+  <button data-t="history" aria-selected="false">Fill history</button>
+  <button data-t="safety" aria-selected="false">Safety</button>
+</nav>
+
+<section class="panel tab" id="tab-signals">
   <p class="note" id="decision-time"></p>
-  <div class="tiles" id="actions"></div>
+  <div class="kpis small" id="actions"></div>
   <div class="filters" id="filters">
     <button data-f="ALL" aria-pressed="true">All</button><button data-f="BUY" aria-pressed="false">Buying</button>
     <button data-f="SELL" aria-pressed="false">Selling</button><button data-f="HOLD" aria-pressed="false">Holding</button>
+    <button data-f="SKIP" aria-pressed="false">Skipped</button>
   </div>
-  <p class="note">Bar to the right: long (profits if price rises). Bar to the left: short (profits if price falls). Click a contract to open it in the Time Machine.</p>
-  <div class="scroll tall"><table id="decisions"></table></div>
+  <div class="scroll"><table id="decisions"></table></div>
 </section>
-<section id="tm">
-  <h2>Time Machine: 10,000 futures for one trade</h2>
+
+<section class="panel tab" id="tab-positions" hidden>
+  <div class="kpis small" id="exposure"></div>
+  <div class="scroll"><table id="positions"></table></div>
+</section>
+
+<section class="panel tab" id="tab-tm" hidden>
+  <h2>10,000 futures for one trade</h2>
   <form id="tm-form" class="filters">
     <label>Contract <input id="tm-symbol" value="BTCUSDT" required></label>
     <label>Side <select id="tm-side"><option value="long">Long (buy)</option><option value="short">Short (sell)</option></select></label>
@@ -40,16 +78,28 @@
     <label>Amount (USDT) <input id="tm-stake" type="number" min="1" step="any" value="100" required></label>
     <button type="submit">Run</button>
   </form>
-  <p class="note">Built by reshuffling the last 90 days of this contract's hourly moves, with the average trend removed. It shows how wide the outcomes are. It does not predict which way the price will go. Costs are included; funding is not.</p>
-  <div class="tiles" id="tm-tiles"></div>
-  <h3>Profit or loss over time (USDT)</h3>
-  <div id="tm-fan"></div>
-  <h3>Where the 10,000 runs end</h3>
-  <div id="tm-hist"></div>
+  <p class="note">Reshuffles the last 90 days of this contract's hourly moves with the average trend removed. It shows how wide the outcomes are, not which way price will go. Costs are included; funding is not.</p>
+  <h3 id="tm-result"></h3>
+  <div class="kpis small" id="tm-tiles"></div>
+  <div class="two">
+    <div><h3>Profit or loss over time (USDT)</h3><div id="tm-fan"></div></div>
+    <div><h3>Where the runs end</h3><div id="tm-hist"></div></div>
+  </div>
 </section>
-<section><h2>Recent fills</h2><div class="scroll"><table id="fills"></table></div></section>
-<section><h2>Why live trading is blocked</h2><ul id="blockers"></ul></section>
+
+<section class="panel tab" id="tab-performance" hidden>
+  <div class="two">
+    <div><h3>Your account equity (USDT)</h3><div id="equity-chart"></div></div>
+    <div><h3>Unseen test, 2025–2026: growth of 1,000</h3><div id="holdout-chart"></div>
+      <h3>Unseen test: fall from peak (%)</h3><div id="drawdown-chart"></div></div>
+  </div>
+</section>
+
+<section class="panel tab" id="tab-history" hidden><div class="scroll"><table id="fills"></table></div></section>
+<section class="panel tab" id="tab-safety" hidden><h2>Why live trading is blocked</h2><ul id="blockers"></ul></section>
+
 <script src="/static/app.js"></script>
+<script src="/static/chart.js"></script>
 <script src="/static/bots.js"></script>
 </body>
 </html>
