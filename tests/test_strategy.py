@@ -28,3 +28,13 @@ def test_verdict_fails_a_losing_series():
     idx = pd.date_range("2025-01-01", periods=300, freq="D", tz="UTC")
     r = pd.Series(-0.001, index=idx)
     assert holdout.verdict(r, r, 24)["passed"] is False
+
+
+def test_shaped_weights_stay_neutral_and_causal():
+    p = panel()
+    spec = strategy.Spec(signals={"carry_7d": 1, "momentum_30d": 1}, beta_neutral=True, inverse_vol=True)
+    w = strategy.raw_weights(p, spec)
+    assert w.sum(axis=1).abs().max() < 0.05
+    assert (w.abs().sum(axis=1) <= 1 + 1e-9).all()
+    cut = p.index[100]
+    pd.testing.assert_frame_equal(w.loc[:cut], strategy.raw_weights(p.until(cut), spec), check_freq=False)
