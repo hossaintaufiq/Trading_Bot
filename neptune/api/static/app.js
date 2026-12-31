@@ -59,9 +59,6 @@ async function load() {
       : h && !h.passed ? "⚠ This strategy failed its holdout test. Paper trading only." : "";
     chart(eq);
     $("equity-table").innerHTML = rows(["Time (UTC)", "Equity"], eq.map((p) => [p.time.slice(0, 16), p.equity.toFixed(2)]));
-    const target = Object.entries(s.last_cycle?.target ?? {}).sort((a, b) => b[1] - a[1]);
-    $("target").innerHTML = rows(["Contract", "Side", "Weight"],
-      target.map(([k, w]) => [k, w > 0 ? "Long" : "Short", `${(Math.abs(w) * 100).toFixed(2)}%`]));
     $("fills").innerHTML = rows(["Time (UTC)", "Contract", "Quantity", "Price"],
       fills.map((f) => [f.time.slice(0, 16), f.symbol, f.quantity, Number(f.price).toPrecision(6)]));
     $("blockers").innerHTML = s.live_blockers.map((b) => `<li>${esc(b)}</li>`).join("") || "<li>Nothing: all conditions are met.</li>";
