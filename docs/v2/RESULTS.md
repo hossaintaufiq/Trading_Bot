@@ -106,8 +106,8 @@ Sharpe ratio, best smoothing setting per model chosen with sight of 2025-26:
 | Gradient boosting, 7d | 0.10 | -0.53 | -0.13 |
 | Neural net, 7d | 0.60 | -0.38 | 0.02 |
 
-Twelve of the fifteen settings are model-based and all twelve lost money in 2023-24
-and lost or broke even in 2025-26. Even picking with hindsight, nothing beat the
+Nine of the twelve settings are model-based, and all nine lost money in both
+2023-24 and 2025-26. Even picking with hindsight, nothing beat the
 frozen rule. (Its 2023-24 figure differs slightly from 1.19 above because this run
 loads the full sample.)
 
