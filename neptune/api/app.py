@@ -1,6 +1,7 @@
 """Dashboard API. It only reads: there is no endpoint that can place an order."""
 import json
 from datetime import datetime, timedelta, timezone
+from decimal import Decimal
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Query
@@ -11,6 +12,7 @@ from neptune import settings
 from neptune.live import gate
 from neptune.live.decisions import decisions
 from neptune.live.market import Market
+from neptune.live.portfolio import marked, open_positions
 from neptune.live.store import Store
 from neptune.research.timemachine import trade_report
 
@@ -86,3 +88,55 @@ def time_machine(
         raise HTTPException(422, str(exc)) from exc
     except Exception as exc:
         raise HTTPException(502, f"could not load prices for {symbol}") from exc
+
+
+def market_data(path: str, **params):
+    """Public exchange data; a failure becomes a 502 rather than a crash."""
+    try:
+        return Market().get(path, **params)
+    except Exception as exc:
+        raise HTTPException(502, "exchange data is unavailable") from exc
+
+
+@app.get("/api/positions")
+def positions(mode: str = Mode):
+    prices = {t["symbol"]: Decimal(t["price"]) for t in market_data("/fapi/v1/ticker/price")}
+    return marked(_store(mode), prices)
+
+
+@app.get("/api/candles")
+def candles(
+    symbol: str = Query(pattern="^[A-Z0-9]{2,20}USDT$"),
+    interval: str = Query("1h", pattern="^(15m|1h|4h|1d)$"),
+    mode: str = Mode,
+):
+    rows = market_data("/fapi/v1/klines", symbol=symbol, interval=interval, limit=500)
+    funding = market_data("/fapi/v1/fundingRate", symbol=symbol, limit=200)
+    store = _store(mode)
+    position = open_positions(store).get(symbol)
+    return {
+        "symbol": symbol,
+        "interval": interval,
+        # [open time ms, open, high, low, close, traded value in USDT]
+        "candles": [[r[0], *(float(v) for v in r[1:5]), float(r[7])] for r in rows],
+        "funding": [[f["fundingTime"], float(f["fundingRate"])] for f in funding],
+        "fills": [
+            {"time": f["time"], "quantity": float(f["quantity"]), "price": float(f["price"])}
+            for f in store.fills(limit=1_000_000) if f["symbol"] == symbol
+        ],
+        "position": None if position is None else {"quantity": float(position[0]), "entry": float(position[1])},
+    }
+
+
+@app.get("/api/holdout")
+def holdout_curve():
+    """Growth of 1,000 over the unseen period, from the recorded daily returns."""
+    result = _result("holdout.json")
+    if result is None:
+        return {"points": []}
+    equity, peak, points = 1000.0, 1000.0, []
+    for day, net in sorted(result["daily_net"].items()):
+        equity *= 1 + net
+        peak = max(peak, equity)
+        points.append({"time": day[:10], "equity": round(equity, 2), "drawdown": round(equity / peak - 1, 4)})
+    return {"points": points}
