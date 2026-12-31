@@ -62,8 +62,10 @@ class Store:
         rows = self.db.execute("SELECT * FROM fills ORDER BY rowid DESC LIMIT ?", (limit,))
         return [dict(zip(("time", "symbol", "quantity", "price", "fee"), r)) for r in rows]
 
-    def last_cycle(self) -> dict | None:
-        row = self.db.execute("SELECT * FROM cycles ORDER BY rowid DESC LIMIT 1").fetchone()
+    def last_cycle(self, rebalance: bool = False) -> dict | None:
+        """With rebalance=True, skip hourly limit checks, which carry no target."""
+        where = "WHERE target != '{}' OR halted = 1" if rebalance else ""
+        row = self.db.execute(f"SELECT * FROM cycles {where} ORDER BY rowid DESC LIMIT 1").fetchone()
         if not row:
             return None
         return {"time": row[0], "halted": bool(row[1]), "reasons": json.loads(row[2]), "target": json.loads(row[3])}

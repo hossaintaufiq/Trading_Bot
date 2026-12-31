@@ -8,7 +8,7 @@ function drawDecisions() {
   const count = (a) => all.filter((r) => r.action === a).length;
   $("actions").innerHTML = tile("Buying", count("BUY")) + tile("Selling", count("SELL")) + tile("Holding", count("HOLD"));
   $("decision-time").textContent = decisionData.time
-    ? `Last cycle: ${decisionData.time.slice(0, 16).replace("T", " ")} UTC${decisionData.halted ? " (halted)" : ""}`
+    ? `Last rebalance: ${decisionData.time.slice(0, 16).replace("T", " ")} UTC. Buy and sell show what was traded that day${decisionData.halted ? " (halted)" : ""}`
     : "No cycle yet. Run: python -m neptune run --mode paper";
   const shown = all.filter((r) => filter === "ALL" || r.action === filter).sort((a, b) => b.weight - a.weight);
   const widest = Math.max(1e-9, ...all.map((r) => Math.abs(r.weight)));

@@ -1,11 +1,11 @@
-"""What happened to each contract in the last cycle: bought, sold or held."""
+"""What happened to each contract on the last rebalance day: bought, sold or held."""
 from decimal import Decimal
 
 from neptune.live.store import Store
 
 
 def decisions(store: Store) -> dict:
-    cycle = store.last_cycle()
+    cycle = store.last_cycle(rebalance=True)
     if cycle is None:
         return {"time": None, "halted": False, "rows": []}
     positions: dict[str, Decimal] = {}
@@ -14,7 +14,7 @@ def decisions(store: Store) -> dict:
     for f in store.fills(limit=1_000_000):
         quantity = Decimal(f["quantity"])
         positions[f["symbol"]] = positions.get(f["symbol"], Decimal(0)) + quantity
-        if f["time"] == cycle["time"]:
+        if f["time"][:10] == cycle["time"][:10]:
             traded[f["symbol"]] = traded.get(f["symbol"], Decimal(0)) + quantity
             value[f["symbol"]] = value.get(f["symbol"], Decimal(0)) + abs(quantity) * Decimal(f["price"])
     signals = store.get("signals", {})

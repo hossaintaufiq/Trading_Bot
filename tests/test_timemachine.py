@@ -48,3 +48,14 @@ def test_time_machine_endpoint_validates_input(monkeypatch):
     assert client.get("/api/timemachine?symbol=BTCUSDT").json()["paths"] == 10_000
     assert client.get("/api/timemachine?symbol=../etc").status_code == 422
     assert client.get("/api/timemachine?symbol=BTCUSDT&hours=999").status_code == 422
+
+
+def test_hourly_checks_and_small_rebalances_keep_the_days_actions():
+    store = Store(":memory:")
+    morning = datetime(2026, 1, 2, 1, tzinfo=timezone.utc)
+    store.record_fill(morning, Fill("NEWUSDT", Decimal(2), Decimal(10), Decimal(0)))
+    store.record_cycle(morning, False, [], {"NEWUSDT": 0.03})
+    store.record_cycle(morning.replace(hour=5), False, [], {"NEWUSDT": 0.03})
+    store.record_cycle(morning.replace(hour=6), False, [], {})
+    out = decisions(store)
+    assert out["time"].startswith("2026-01-02T05") and out["rows"][0]["action"] == "BUY"
