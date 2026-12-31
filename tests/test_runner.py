@@ -52,3 +52,9 @@ def test_drawdown_flattens_and_latches():
     assert out["halted"] and not runner(store).broker.positions()
     assert store.get("halt")
     assert runner(store).cycle(NOW)["halted"]
+
+
+def test_midday_run_is_not_stale_but_a_missing_day_is():
+    assert not runner(Store(":memory:")).cycle(NOW.replace(hour=15))["halted"]
+    late = runner(Store(":memory:")).cycle(NOW.replace(day=2, hour=15))
+    assert late["halted"] and late["orders"] == 0
