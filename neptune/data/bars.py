@@ -38,4 +38,4 @@ def funding_between_fills(funding: pd.DataFrame, index: pd.DatetimeIndex, hours:
     # Settlement stamps can be a few seconds late; round to the hour first.
     stamp = funding["time"].dt.round("h")
     label = (stamp - pd.Timedelta(hours=1, seconds=1)).dt.floor(f"{hours}h")
-    return funding["rate"].groupby(label.values).sum().reindex(index, fill_value=0.0)
+    return funding["rate"].groupby(label).sum().reindex(index, fill_value=0.0)
