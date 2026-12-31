@@ -31,6 +31,9 @@ class Runner:
         filters = self.market.filters()
         self.broker.settle(now, prices)
         equity = self.broker.equity(prices)
+        if not self.store.equity_curve():
+            # The opening balance, so the first cycle's costs show up in the record.
+            self.store.record_equity(now - timedelta(seconds=1), equity)
         curve = self.store.equity_curve()
         peak = max([equity, *(e for _, e in curve)])
         positions = self.broker.positions()

@@ -58,3 +58,10 @@ def test_midday_run_is_not_stale_but_a_missing_day_is():
     assert not runner(Store(":memory:")).cycle(NOW.replace(hour=15))["halted"]
     late = runner(Store(":memory:")).cycle(NOW.replace(day=2, hour=15))
     assert late["halted"] and late["orders"] == 0
+
+
+def test_record_starts_at_the_opening_balance():
+    store = Store(":memory:")
+    runner(store).cycle(NOW)
+    curve = store.equity_curve()
+    assert curve[0][1] == Decimal(1000) and curve[-1][1] < curve[0][1]
