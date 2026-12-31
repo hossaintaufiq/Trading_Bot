@@ -1,7 +1,6 @@
-// Decisions table and Time Machine. Helpers ($, esc, tile, get) come from app.js.
+// Decisions table and Time Machine. Helpers ($, esc, tile, get, money) come from app.js.
 let filter = "ALL", decisionData = { rows: [] };
 const pct = (v, d = 2) => (v === undefined ? "–" : `${v > 0 ? "+" : ""}${(v * 100).toFixed(d)}%`);
-const money = (v) => `${v >= 0 ? "+" : "−"}${Math.abs(v).toFixed(2)}`;
 
 function drawDecisions() {
   const all = decisionData.rows;
@@ -15,7 +14,7 @@ function drawDecisions() {
   $("decisions").innerHTML = shown.length
     ? "<tr><th>Contract</th><th>Action</th><th>Position</th><th>Short ◂ target size ▸ Long</th><th>Weight</th><th>Funding, 7d</th><th>Price change, 30d</th></tr>" +
       shown.map((r) => `<tr>
-        <td><button class="link" data-symbol="${esc(r.symbol)}" data-side="${r.position === "short" ? "short" : "long"}">${esc(r.symbol)}</button></td>
+        <td>${symbolButton(r.symbol, r.position === "short" ? "short" : "long")}</td>
         <td><span class="badge ${r.action}">${r.action}</span></td><td>${r.position}</td>
         <td><div class="bar" title="${esc(r.symbol)}: ${pct(r.weight)}"><i class="${r.weight >= 0 ? "long" : "short"}" style="width:${(Math.abs(r.weight) / widest) * 50}%"></i></div></td>
         <td>${pct(r.weight)}</td><td>${pct(r.funding_7d, 3)}</td><td>${pct(r.momentum_30d, 1)}</td></tr>`).join("")
@@ -77,17 +76,23 @@ function histogram(d) {
     <text x="${x(0)}" y="${H - 6}" text-anchor="middle">0 (loss ◂ ▸ profit)</text></svg>`;
 }
 
+let tmRequest = 0;
 async function runTimeMachine() {
+  const mine = ++tmRequest;
   const symbol = $("tm-symbol").value.trim().toUpperCase();
   $("tm-tiles").innerHTML = tile("Running", "…");
   try {
     const d = await get(`/api/timemachine?symbol=${encodeURIComponent(symbol)}&side=${$("tm-side").value}&hours=${$("tm-hours").value}&stake=${encodeURIComponent($("tm-stake").value)}`);
+    if (mine !== tmRequest) return; // a newer run replaced this one
+    $("tm-result").textContent = `Results for ${symbol}, ${d.side}, ${d.hours} hours, ${d.stake} USDT`;
     $("tm-tiles").innerHTML =
       tile("Chance of profit", `${(d.chance_of_profit * 100).toFixed(1)}%`) + tile("Average result", money(d.average)) +
       tile("1 in 20 worse than", money(d.worst_5pct)) + tile("1 in 20 better than", money(d.best_5pct));
     fan(d);
     histogram(d);
   } catch (err) {
+    if (mine !== tmRequest) return;
+    $("tm-result").textContent = "";
     $("tm-tiles").innerHTML = tile("Could not run", "check the contract name");
     $("tm-fan").textContent = $("tm-hist").textContent = "";
   }
@@ -99,13 +104,12 @@ $("filters").addEventListener("click", (ev) => {
   for (const b of $("filters").children) b.setAttribute("aria-pressed", String(b.dataset.f === filter));
   drawDecisions();
 });
-$("decisions").addEventListener("click", (ev) => {
-  const { symbol, side } = ev.target.dataset;
-  if (!symbol) return;
-  $("tm-symbol").value = symbol;
-  $("tm-side").value = side;
-  $("tm").scrollIntoView({ behavior: "smooth" });
-  runTimeMachine();
+// Any contract name on the page opens its chart and presets the Time Machine.
+document.addEventListener("click", (ev) => {
+  const target = ev.target.closest("[data-symbol]");
+  if (!target) return;
+  window.showSymbol(target.dataset.symbol, target.dataset.side);
+  document.querySelector(".workspace").scrollIntoView({ behavior: "smooth" });
 });
 $("tm-form").addEventListener("submit", (ev) => { ev.preventDefault(); runTimeMachine(); });
 $("mode").addEventListener("change", loadDecisions);
