@@ -92,3 +92,37 @@ data:
 - less turnover through weight smoothing
 - inputs not used here: open interest, liquidations, order-book depth, cross-exchange
   funding differences
+
+## Amendment 2: models, tuning and long replay (after the holdout)
+Run after the failure, so none of it can change the verdict above.
+Full figures: [results/tune.json](results/tune.json), [results/btc_long.json](results/btc_long.json).
+
+Sharpe ratio, best smoothing setting per model chosen with sight of 2025-26:
+
+| Model | 2020-22 | 2023-24 | 2025-26 |
+|---|---:|---:|---:|
+| Frozen rule, no smoothing | 1.63 | 1.16 | 0.25 |
+| Walk-forward ridge, 7d | 0.38 | -0.69 | -0.05 |
+| Gradient boosting, 7d | 0.10 | -0.53 | -0.13 |
+| Neural net, 7d | 0.60 | -0.38 | 0.02 |
+
+Twelve of the fifteen settings are model-based and all twelve lost money in 2023-24
+and lost or broke even in 2025-26. Even picking with hindsight, nothing beat the
+frozen rule. (Its 2023-24 figure differs slightly from 1.19 above because this run
+loads the full sample.)
+
+Paper replay of the frozen rule, $1,000 from July 2020: about $1,890 by end 2022,
+$2,740 by end 2024, $2,900 by November 2026. The first two stretches were used to
+build and choose it. Its drawdown passed 15%, so the live halt would have stopped it.
+
+### Bitcoin only, long or cash, 2011 to 2026
+Rule re-chosen each January from earlier years; 0.15% cost per change.
+
+| $1,000 invested from | Trend rule | Worst fall | Holding | Worst fall |
+|---|---:|---:|---:|---:|
+| 2011 | $282,560,020 | 78% | $255,399,555 | 93% |
+| 2018 | $5,955 | 59% | $5,504 | 81% |
+| 2025 | $748 | 36% | $820 | 49% |
+
+The 2011 figures could not have been earned: early markets were tiny, unreliable and
+partly lost to exchange failures.
