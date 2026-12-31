@@ -1,21 +1,9 @@
-# Security Policy
+# Security
 
-## Supported Versions
+- API keys are read from the environment or a local `.env`, which git ignores.
+- Use keys with futures trading only: **no withdrawal permission**, restricted to your IP.
+- The dashboard is read-only and binds to localhost. It has no login; do not expose it.
+- Testnet is the default for anything that signs a request. Real money needs `--mode live`
+  and every condition in `neptune/live/gate.py`.
 
-Use this section to tell people about which versions of your project are
-currently being supported with security updates.
-
-| Version | Supported          |
-| ------- | ------------------ |
-| 5.1.x   | :white_check_mark: |
-| 5.0.x   | :x:                |
-| 4.0.x   | :white_check_mark: |
-| < 4.0   | :x:                |
-
-## Reporting a Vulnerability
-
-Use this section to tell people how to report a vulnerability.
-
-Tell them where to go, how often they can expect to get an update on a
-reported vulnerability, what to expect if the vulnerability is accepted or
-declined, etc.
+Report a vulnerability through a private GitHub security advisory on this repository.
