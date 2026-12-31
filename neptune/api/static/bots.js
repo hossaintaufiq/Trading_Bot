@@ -6,7 +6,7 @@ const money = (v) => `${v >= 0 ? "+" : "−"}${Math.abs(v).toFixed(2)}`;
 function drawDecisions() {
   const all = decisionData.rows;
   const count = (a) => all.filter((r) => r.action === a).length;
-  $("actions").innerHTML = tile("Buying", count("BUY")) + tile("Selling", count("SELL")) + tile("Holding", count("HOLD"));
+  $("actions").innerHTML = tile("Buying", count("BUY")) + tile("Selling", count("SELL")) + tile("Holding", count("HOLD")) + tile("Skipped: order too small", count("SKIP"));
   $("decision-time").textContent = decisionData.time
     ? `Last rebalance: ${decisionData.time.slice(0, 16).replace("T", " ")} UTC. Buy and sell show what was traded that day${decisionData.halted ? " (halted)" : ""}`
     : "No cycle yet. Run: python -m neptune run --mode paper";

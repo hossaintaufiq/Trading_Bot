@@ -23,7 +23,8 @@ def decisions(store: Store) -> dict:
         delta, held = traded.get(symbol, Decimal(0)), positions.get(symbol, Decimal(0))
         rows.append({
             "symbol": symbol,
-            "action": "BUY" if delta > 0 else "SELL" if delta < 0 else "HOLD",
+            # SKIP: wanted, but the order was too small for the exchange (or was refused).
+            "action": "BUY" if delta > 0 else "SELL" if delta < 0 else "HOLD" if held else "SKIP",
             "position": "long" if held > 0 else "short" if held < 0 else "none",
             "weight": cycle["target"].get(symbol, 0.0),
             "traded_value": float(value.get(symbol, 0)),

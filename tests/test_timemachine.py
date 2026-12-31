@@ -59,3 +59,9 @@ def test_hourly_checks_and_small_rebalances_keep_the_days_actions():
     store.record_cycle(morning.replace(hour=6), False, [], {})
     out = decisions(store)
     assert out["time"].startswith("2026-01-02T05") and out["rows"][0]["action"] == "BUY"
+
+
+def test_a_wanted_but_untraded_contract_is_not_called_holding():
+    store = Store(":memory:")
+    store.record_cycle(datetime(2026, 1, 2, tzinfo=timezone.utc), False, [], {"BTCUSDT": 0.01})
+    assert decisions(store)["rows"][0]["action"] == "SKIP"
