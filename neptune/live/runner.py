@@ -1,5 +1,5 @@
 """One trading cycle: data -> weights -> risk -> orders -> journal."""
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 
 from neptune.execution.orders import plan
@@ -31,6 +31,9 @@ class Runner:
         filters = self.market.filters()
         self.broker.settle(now, prices)
         equity = self.broker.equity(prices)
+        if not self.store.equity_curve():
+            # The opening balance, so the first cycle's costs show up in the record.
+            self.store.record_equity(now - timedelta(seconds=1), equity)
         curve = self.store.equity_curve()
         peak = max([equity, *(e for _, e in curve)])
         positions = self.broker.positions()
@@ -40,7 +43,8 @@ class Runner:
             symbols = sorted(set(self.market.liquid_symbols(filters)) | (set(positions) & set(filters)))
             panel = self.market.panel(symbols, HISTORY_DAYS, self.spec.hours, now)
             target = latest_targets(panel, self.spec)
-            data_time = panel.index[-1].to_pydatetime()
+            # A daily bar is current until the next one is due, so age counts from then.
+            data_time = panel.index[-1].to_pydatetime() + timedelta(hours=self.spec.hours)
 
         decision = check(target, float(equity), float(peak), float(_day_start(curve, now, equity)),
                          data_time, now, self.limits)

@@ -51,3 +51,15 @@ def test_next_wake_marks_the_daily_rebalance():
     assert t.hour == 1 and rebalance
     t, rebalance = next_wake(t, 24)
     assert t.hour == 2 and not rebalance
+
+
+def test_funding_history_is_paged():
+    from neptune.live.market import Market
+
+    def handler(request):
+        since = int(request.url.params["startTime"])
+        n = 1000 if since < 1000 else 5
+        return httpx.Response(200, json=[{"fundingTime": since + i, "fundingRate": "0.1"} for i in range(n)])
+
+    market = Market(httpx.Client(base_url="https://x", transport=httpx.MockTransport(handler)))
+    assert len(market.funding("AUSDT", datetime(1970, 1, 1, tzinfo=timezone.utc))) == 1005

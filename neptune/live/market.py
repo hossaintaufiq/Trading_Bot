@@ -72,7 +72,14 @@ class Market:
         })
 
     def funding(self, symbol: str, start: datetime) -> pd.DataFrame:
-        rows = self.get("/fapi/v1/fundingRate", symbol=symbol, startTime=int(start.timestamp() * 1000), limit=1000)
+        rows, since = [], int(start.timestamp() * 1000)
+        while True:  # hourly-funding contracts exceed one page within weeks
+            page = self.get("/fapi/v1/fundingRate", symbol=symbol, startTime=since, limit=1000)
+            rows.extend(page)
+            if len(page) < 1000:
+                break
+            since = page[-1]["fundingTime"] + 1
+            time.sleep(0.6)  # this endpoint allows 500 calls per 5 minutes
         return pd.DataFrame({
             "time": pd.to_datetime([r["fundingTime"] for r in rows], unit="ms", utc=True),
             "rate": [float(r["fundingRate"]) for r in rows],
