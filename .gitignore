@@ -91,3 +91,6 @@ desktop.ini
 *.temp
 scratch/
 
+
+# Downloaded market data
+storage/lake/

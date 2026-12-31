@@ -1,0 +1,396 @@
+{
+ "signals": {
+  "momentum_7d": {
+   "sign": 1,
+   "design": {
+    "sharpe": 0.6,
+    "gross_sharpe": 1.26,
+    "return": 0.3875,
+    "max_drawdown": 0.325,
+    "turnover": 0.515
+   },
+   "validation": {
+    "sharpe": -0.82,
+    "gross_sharpe": -0.11,
+    "return": -0.3148,
+    "max_drawdown": 0.4494,
+    "turnover": 0.52
+   },
+   "accepted": false
+  },
+  "momentum_14d": {
+   "sign": 1,
+   "design": {
+    "sharpe": 0.19,
+    "gross_sharpe": 0.66,
+    "return": 0.0335,
+    "max_drawdown": 0.3057,
+    "turnover": 0.383
+   },
+   "validation": {
+    "sharpe": -0.26,
+    "gross_sharpe": 0.17,
+    "return": -0.1397,
+    "max_drawdown": 0.3258,
+    "turnover": 0.388
+   },
+   "accepted": false
+  },
+  "momentum_30d": {
+   "sign": 1,
+   "design": {
+    "sharpe": 0.68,
+    "gross_sharpe": 1.05,
+    "return": 0.4522,
+    "max_drawdown": 0.3068,
+    "turnover": 0.272
+   },
+   "validation": {
+    "sharpe": 0.34,
+    "gross_sharpe": 0.54,
+    "return": 0.1047,
+    "max_drawdown": 0.2456,
+    "turnover": 0.275
+   },
+   "accepted": false
+  },
+  "momentum_90d": {
+   "sign": 1,
+   "design": {
+    "sharpe": 0.34,
+    "gross_sharpe": 0.59,
+    "return": 0.14,
+    "max_drawdown": 0.3058,
+    "turnover": 0.182
+   },
+   "validation": {
+    "sharpe": 0.4,
+    "gross_sharpe": 0.44,
+    "return": 0.1295,
+    "max_drawdown": 0.2214,
+    "turnover": 0.173
+   },
+   "accepted": false
+  },
+  "reversal_1d": {
+   "sign": 1,
+   "design": {
+    "sharpe": -1.47,
+    "gross_sharpe": 0.41,
+    "return": -0.6417,
+    "max_drawdown": 0.6449,
+    "turnover": 1.321
+   },
+   "validation": {
+    "sharpe": -1.87,
+    "gross_sharpe": 0.84,
+    "return": -0.5198,
+    "max_drawdown": 0.5663,
+    "turnover": 1.329
+   },
+   "accepted": false
+  },
+  "reversal_3d": {
+   "sign": -1,
+   "design": {
+    "sharpe": -0.4,
+    "gross_sharpe": 0.6,
+    "return": -0.3152,
+    "max_drawdown": 0.556,
+    "turnover": 0.762
+   },
+   "validation": {
+    "sharpe": -0.96,
+    "gross_sharpe": 0.28,
+    "return": -0.3467,
+    "max_drawdown": 0.4086,
+    "turnover": 0.764
+   },
+   "accepted": false
+  },
+  "carry_1d": {
+   "sign": 1,
+   "design": {
+    "sharpe": 2.18,
+    "gross_sharpe": 2.37,
+    "return": 1.9293,
+    "max_drawdown": 0.1462,
+    "turnover": 0.674
+   },
+   "validation": {
+    "sharpe": -0.98,
+    "gross_sharpe": -0.34,
+    "return": -0.3054,
+    "max_drawdown": 0.5044,
+    "turnover": 0.721
+   },
+   "accepted": false
+  },
+  "carry_7d": {
+   "sign": 1,
+   "design": {
+    "sharpe": 1.97,
+    "gross_sharpe": 1.47,
+    "return": 1.6017,
+    "max_drawdown": 0.1888,
+    "turnover": 0.239
+   },
+   "validation": {
+    "sharpe": 0.66,
+    "gross_sharpe": 0.36,
+    "return": 0.2185,
+    "max_drawdown": 0.3217,
+    "turnover": 0.249
+   },
+   "accepted": true
+  },
+  "flow_1d": {
+   "sign": 1,
+   "design": {
+    "sharpe": 0.38,
+    "gross_sharpe": 1.86,
+    "return": 0.1498,
+    "max_drawdown": 0.4689,
+    "turnover": 0.949
+   },
+   "validation": {
+    "sharpe": -1.98,
+    "gross_sharpe": 0.3,
+    "return": -0.4702,
+    "max_drawdown": 0.4919,
+    "turnover": 1.096
+   },
+   "accepted": false
+  },
+  "flow_7d": {
+   "sign": 1,
+   "design": {
+    "sharpe": 1.89,
+    "gross_sharpe": 2.12,
+    "return": 1.5617,
+    "max_drawdown": 0.2275,
+    "turnover": 0.291
+   },
+   "validation": {
+    "sharpe": 0.31,
+    "gross_sharpe": 0.62,
+    "return": 0.0792,
+    "max_drawdown": 0.2556,
+    "turnover": 0.325
+   },
+   "accepted": false
+  },
+  "low_vol_30d": {
+   "sign": -1,
+   "design": {
+    "sharpe": 0.13,
+    "gross_sharpe": 0.24,
+    "return": -0.0166,
+    "max_drawdown": 0.2962,
+    "turnover": 0.148
+   },
+   "validation": {
+    "sharpe": 0.21,
+    "gross_sharpe": 0.26,
+    "return": 0.046,
+    "max_drawdown": 0.2771,
+    "turnover": 0.131
+   },
+   "accepted": false
+  },
+  "low_beta_60d": {
+   "sign": 1,
+   "design": {
+    "sharpe": -0.17,
+    "gross_sharpe": 0.06,
+    "return": -0.1659,
+    "max_drawdown": 0.3347,
+    "turnover": 0.153
+   },
+   "validation": {
+    "sharpe": -1.39,
+    "gross_sharpe": -1.15,
+    "return": -0.4916,
+    "max_drawdown": 0.6261,
+    "turnover": 0.134
+   },
+   "accepted": false
+  },
+  "near_high_30d": {
+   "sign": 1,
+   "design": {
+    "sharpe": 0.91,
+    "gross_sharpe": 1.32,
+    "return": 0.7563,
+    "max_drawdown": 0.3966,
+    "turnover": 0.332
+   },
+   "validation": {
+    "sharpe": -0.34,
+    "gross_sharpe": 0.07,
+    "return": -0.1723,
+    "max_drawdown": 0.3741,
+    "turnover": 0.327
+   },
+   "accepted": false
+  },
+  "volume_surge": {
+   "sign": 1,
+   "design": {
+    "sharpe": 0.21,
+    "gross_sharpe": 0.61,
+    "return": 0.0533,
+    "max_drawdown": 0.3249,
+    "turnover": 0.377
+   },
+   "validation": {
+    "sharpe": -0.65,
+    "gross_sharpe": -0.12,
+    "return": -0.2321,
+    "max_drawdown": 0.4088,
+    "turnover": 0.362
+   },
+   "accepted": false
+  },
+  "illiquidity_30d": {
+   "sign": 1,
+   "design": {
+    "sharpe": 0.93,
+    "gross_sharpe": 1.21,
+    "return": 0.5287,
+    "max_drawdown": 0.2024,
+    "turnover": 0.112
+   },
+   "validation": {
+    "sharpe": 0.36,
+    "gross_sharpe": 0.58,
+    "return": 0.1022,
+    "max_drawdown": 0.1957,
+    "turnover": 0.113
+   },
+   "accepted": false
+  },
+  "range_position_7d": {
+   "sign": 1,
+   "design": {
+    "sharpe": 1.74,
+    "gross_sharpe": 2.54,
+    "return": 1.4921,
+    "max_drawdown": 0.1684,
+    "turnover": 0.496
+   },
+   "validation": {
+    "sharpe": -1.25,
+    "gross_sharpe": -0.27,
+    "return": -0.3868,
+    "max_drawdown": 0.4812,
+    "turnover": 0.517
+   },
+   "accepted": false
+  },
+  "overnight_drift_30d": {
+   "sign": 1,
+   "design": {
+    "sharpe": 0.26,
+    "gross_sharpe": 0.77,
+    "return": 0.0879,
+    "max_drawdown": 0.2799,
+    "turnover": 0.26
+   },
+   "validation": {
+    "sharpe": 0.03,
+    "gross_sharpe": 0.61,
+    "return": -0.0219,
+    "max_drawdown": 0.247,
+    "turnover": 0.243
+   },
+   "accepted": false
+  },
+  "trade_size_7d": {
+   "sign": 1,
+   "design": {
+    "sharpe": 0.05,
+    "gross_sharpe": 0.29,
+    "return": -0.0333,
+    "max_drawdown": 0.2799,
+    "turnover": 0.194
+   },
+   "validation": {
+    "sharpe": -0.03,
+    "gross_sharpe": 0.11,
+    "return": -0.0358,
+    "max_drawdown": 0.1636,
+    "turnover": 0.197
+   },
+   "accepted": false
+  }
+ },
+ "combined": {
+  "blend": {
+   "design": {
+    "sharpe": 1.29,
+    "gross_sharpe": 0.83,
+    "return": 0.6908,
+    "max_drawdown": 0.2777,
+    "turnover": 0.225
+   },
+   "validation": {
+    "sharpe": 0.96,
+    "gross_sharpe": 0.61,
+    "return": 0.345,
+    "max_drawdown": 0.2963,
+    "turnover": 0.263
+   }
+  },
+  "ridge": {
+   "design": {
+    "sharpe": -0.2,
+    "gross_sharpe": 0.83,
+    "return": -0.1104,
+    "max_drawdown": 0.2393,
+    "turnover": 0.541
+   },
+   "validation": {
+    "sharpe": -1.36,
+    "gross_sharpe": -0.23,
+    "return": -0.3888,
+    "max_drawdown": 0.4697,
+    "turnover": 0.451
+   }
+  }
+ },
+ "faster": {
+  "8h": {
+   "design": {
+    "sharpe": 1.59,
+    "gross_sharpe": 1.25,
+    "return": 0.8381,
+    "max_drawdown": 0.2966,
+    "turnover": 0.114
+   },
+   "validation": {
+    "sharpe": 0.78,
+    "gross_sharpe": 0.63,
+    "return": 0.2508,
+    "max_drawdown": 0.2935,
+    "turnover": 0.124
+   }
+  },
+  "4h": {
+   "design": {
+    "sharpe": 1.38,
+    "gross_sharpe": 1.24,
+    "return": 0.752,
+    "max_drawdown": 0.2492,
+    "turnover": 0.069
+   },
+   "validation": {
+    "sharpe": 0.61,
+    "gross_sharpe": 0.66,
+    "return": 0.1828,
+    "max_drawdown": 0.2694,
+    "turnover": 0.077
+   }
+  }
+ }
+}
