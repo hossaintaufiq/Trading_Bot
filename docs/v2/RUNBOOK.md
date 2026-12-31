@@ -46,6 +46,10 @@ where you live before creating live keys.
 
 ![Dashboard](img/dashboard.png)
 
+- **Chart:** 15m, 1h, 4h and daily candles with volume, EMA 20/50, RSI, funding, your
+  fills and average entry. Scroll to zoom, drag to move.
+- **Tabs** (linkable, e.g. `/#tm`): Bot actions, Positions, Time Machine, Performance,
+  Fill history, Safety. `/?symbol=ETHUSDT` opens a contract.
 - **What the bot is doing:** BUY and SELL are what was traded on the last rebalance day,
   HOLD is a position left as it was, SKIP is a target whose order was too small.
 - **Time Machine:** 10,000 resampled price paths for one long or short. It shows the
