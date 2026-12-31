@@ -40,3 +40,13 @@ Before resetting a drawdown halt, work out why it happened.
 
 Binance restricts futures in some countries. Check that you may legally use it
 where you live before creating live keys.
+
+## Dashboard
+`python -m neptune serve`, then open http://127.0.0.1:8000.
+
+![Dashboard](img/dashboard.png)
+
+- **What the bot is doing:** BUY and SELL are what was traded on the last rebalance day,
+  HOLD is a position left as it was, SKIP is a target whose order was too small.
+- **Time Machine:** 10,000 resampled price paths for one long or short. It shows the
+  spread of outcomes, not a prediction of direction.

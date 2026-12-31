@@ -15,6 +15,15 @@ def latest_targets(panel, spec: Spec) -> dict[str, float]:
     return {s: float(w) for s, w in row.items() if w == w and abs(w) > 1e-6}
 
 
+def signal_inputs(panel, symbols) -> dict[str, dict[str, float]]:
+    """The two facts the rule looks at, for showing why a contract was chosen."""
+    n = 24 // panel.hours
+    funding = panel.known_funding.iloc[-7 * n :].sum()
+    momentum = panel.close.iloc[-1] / panel.close.iloc[-1 - 30 * n] - 1
+    return {s: {"funding_7d": float(funding[s]), "momentum_30d": float(momentum[s])}
+            for s in symbols if s in momentum and momentum[s] == momentum[s]}
+
+
 def _day_start(curve, now: datetime, equity: Decimal) -> Decimal:
     before = [e for t, e in curve if t[:10] < now.date().isoformat()]
     return before[-1] if before else equity
@@ -43,6 +52,7 @@ class Runner:
             symbols = sorted(set(self.market.liquid_symbols(filters)) | (set(positions) & set(filters)))
             panel = self.market.panel(symbols, HISTORY_DAYS, self.spec.hours, now)
             target = latest_targets(panel, self.spec)
+            self.store.set("signals", signal_inputs(panel, set(target) | set(positions)))
             # A daily bar is current until the next one is due, so age counts from then.
             data_time = panel.index[-1].to_pydatetime() + timedelta(hours=self.spec.hours)
 
