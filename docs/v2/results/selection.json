@@ -1,0 +1,9 @@
+{
+ "signals": {
+  "carry_7d": 1
+ },
+ "model": "blend",
+ "hours": 24,
+ "universe": 60,
+ "target_vol": 0.15
+}
