@@ -16,6 +16,8 @@ class Spec:
     hours: int = 24
     universe: int = 60
     target_vol: float = 0.15
+    beta_neutral: bool = False
+    inverse_vol: bool = False
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -33,7 +35,17 @@ def raw_weights(p: Panel, spec: Spec) -> pd.DataFrame:
     parts = [signal_weights(p, mask, n, s) for n, s in spec.signals.items()]
     if not parts:
         return pd.DataFrame(0.0, index=p.index, columns=p.close.columns)
-    return portfolio.blend(parts)
+    return _shape(p, mask, portfolio.blend(parts), spec)
+
+
+def _shape(p: Panel, mask: pd.DataFrame, w: pd.DataFrame, spec: Spec) -> pd.DataFrame:
+    returns = p.close.pct_change(fill_method=None)
+    per_day = 24 // p.hours
+    if spec.inverse_vol:
+        w = portfolio.inverse_vol(w, returns, 30 * per_day)
+    if spec.beta_neutral:
+        w = portfolio.beta_neutral(w, returns, mask, 60 * per_day)
+    return w
 
 
 def target_weights(p: Panel, spec: Spec) -> pd.DataFrame:
