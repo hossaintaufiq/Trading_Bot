@@ -1,9 +1,12 @@
 {
  "signals": {
-  "carry_7d": 1
+  "carry_7d": 1,
+  "momentum_30d": 1
  },
  "model": "blend",
  "hours": 24,
  "universe": 60,
- "target_vol": 0.15
+ "target_vol": 0.15,
+ "beta_neutral": true,
+ "inverse_vol": true
 }
