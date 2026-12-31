@@ -39,3 +39,16 @@ def funding_between_fills(funding: pd.DataFrame, index: pd.DatetimeIndex, hours:
     stamp = funding["time"].dt.round("h")
     label = (stamp - pd.Timedelta(hours=1, seconds=1)).dt.floor(f"{hours}h")
     return funding["rate"].groupby(label).sum().reindex(index, fill_value=0.0)
+
+
+def funding_known_at(funding: pd.DataFrame, index: pd.DatetimeIndex, hours: int = 24) -> pd.Series:
+    """Funding settled in the period ending at T_t, settlements at T_t included.
+
+    This is what a decision may use. `funding_between_fills` is what a position
+    pays, and reaches one hour past the decision.
+    """
+    if funding.empty:
+        return pd.Series(0.0, index=index)
+    stamp = funding["time"].dt.round("h")
+    label = stamp.dt.ceil(f"{hours}h")
+    return funding["rate"].groupby(label).sum().reindex(index, fill_value=0.0)

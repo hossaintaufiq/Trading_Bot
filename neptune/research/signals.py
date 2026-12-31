@@ -28,7 +28,7 @@ def reversal(days: int) -> Signal:
 
 def carry(days: int) -> Signal:
     """Long contracts whose longs are being paid (negative funding)."""
-    return lambda p: -p.funding.shift(1).rolling(_n(p, days), min_periods=1).sum().where(p.close.notna())
+    return lambda p: -p.known_funding.rolling(_n(p, days), min_periods=1).sum().where(p.close.notna())
 
 
 def flow(days: int) -> Signal:

@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from neptune.data.bars import funding_between_fills, to_bars
+from neptune.data.bars import funding_between_fills, funding_known_at, to_bars
 
 FIELDS = ("close", "high", "low", "quote_volume", "taker_quote", "trades", "fill")
 
@@ -21,6 +21,7 @@ class Panel:
     trades: pd.DataFrame
     fill: pd.DataFrame
     funding: pd.DataFrame
+    known_funding: pd.DataFrame
     hours: int = 24
 
     @property
@@ -41,7 +42,7 @@ class Panel:
 
     def until(self, end) -> "Panel":
         """Only the information available up to `end` (used by look-ahead tests)."""
-        cut = {f: getattr(self, f).loc[:end] for f in (*FIELDS, "funding")}
+        cut = {f: getattr(self, f).loc[:end] for f in (*FIELDS, "funding", "known_funding")}
         return Panel(**cut, hours=self.hours)
 
 
@@ -55,7 +56,8 @@ def build_panel(data: dict[str, tuple[pd.DataFrame, pd.DataFrame]], hours: int =
         f: pd.DataFrame({s: b[f] for s, b in bars.items()}, index=index).astype("float64") for f in FIELDS
     }
     funding = pd.DataFrame({s: funding_between_fills(data[s][1], index, hours) for s in bars}, index=index)
-    return Panel(**mats, funding=funding, hours=hours)
+    known = pd.DataFrame({s: funding_known_at(data[s][1], index, hours) for s in bars}, index=index)
+    return Panel(**mats, funding=funding, known_funding=known, hours=hours)
 
 
 def load_panel(lake: Path, hours: int = 24, symbols: list[str] | None = None) -> Panel:
