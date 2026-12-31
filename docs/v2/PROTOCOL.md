@@ -65,3 +65,27 @@ It is adopted only if better after costs in both.
 ## Before real money (even after a pass)
 60 days of forward paper trading with realised Sharpe above zero and tracking error
 to the backtest within tolerance, then an exchange testnet run, then a small amount.
+
+## Amendments
+
+### 1. Construction round (2026-12-31, holdout still unopened)
+
+**What had been seen:** round 1 on design and validation. Only `carry_7d` passed
+(Sharpe 1.97 design, 0.66 validation). Drawdown was 28-30%, above the 20% holdout
+limit. Ridge failed. Nothing from 2025 onwards had been computed.
+
+**Why:** the failure looked like unmanaged risk (market beta, a few volatile names)
+rather than a lack of signal.
+
+**Exactly 16 variants, every combination of:**
+- signals: `carry_7d`, or `carry_7d` + `momentum_30d` (carry shorts crowded winners;
+  trend offsets that)
+- beta neutral: off / on (60-day beta to the equal-weight universe)
+- inverse-volatility sizing: off / on (30-day)
+- universe: 60 / 100 names
+
+**Choice:** the highest value of min(design Sharpe, validation Sharpe). It replaces
+the round 1 selection. The holdout pass mark is unchanged.
+
+**Cost of this round:** validation is no longer clean evidence, since it now helps
+choose. Only the holdout and forward paper trading still are.
