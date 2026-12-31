@@ -13,9 +13,10 @@ def decide(target, equity=1000.0, peak=1000.0, day=1000.0, age=0):
 
 
 def test_drawdown_daily_loss_and_stale_data_halt():
-    assert decide({"A": 0.05}, equity=840).halted
+    assert decide({"A": 0.05}, equity=840).flatten
     assert decide({"A": 0.05}, equity=950, day=1000).halted
-    assert decide({"A": 0.05}, age=4).halted
+    stale = decide({"A": 0.05}, age=4)
+    assert stale.halted and not stale.flatten
     assert not decide({"A": 0.05, "B": -0.05}).halted
 
 

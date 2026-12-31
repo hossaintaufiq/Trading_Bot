@@ -18,6 +18,7 @@ class Decision:
     weights: dict[str, float]
     halted: bool
     reasons: list[str]
+    flatten: bool = False  # True: close everything. False with halted: hold.
 
 
 def check(target: dict[str, float], equity: float, peak: float, day_start: float,
@@ -25,9 +26,9 @@ def check(target: dict[str, float], equity: float, peak: float, day_start: float
     """Return the weights that may be traded. A halt flattens the book."""
     reasons = []
     if equity <= 0 or equity < peak * (1 - limits.max_drawdown):
-        return Decision({}, True, [f"drawdown limit: equity {equity:.2f}, peak {peak:.2f}"])
+        return Decision({}, True, [f"drawdown limit: equity {equity:.2f}, peak {peak:.2f}"], True)
     if day_start > 0 and equity < day_start * (1 - limits.max_daily_loss):
-        return Decision({}, True, [f"daily loss limit: equity {equity:.2f}, day start {day_start:.2f}"])
+        return Decision({}, True, [f"daily loss limit: equity {equity:.2f}, day start {day_start:.2f}"], True)
     if now - data_time > limits.max_data_age:
         # Stale data: hold what we have rather than trade on it.
         return Decision({}, True, [f"stale data: last bar {data_time.isoformat()}"])
